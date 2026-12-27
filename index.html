@@ -458,6 +458,13 @@ body.dark .scroll th{background:#1d2c44;color:var(--text)}
 .rc-status{display:inline-block;font-weight:800;letter-spacing:1.5px;font-size:13px;padding:6px 16px;border-radius:6px;border:2px solid}
 .rc-status.paid{color:#1e7d46;border-color:#1e7d46;background:#e6f4ea}
 .rc-status.due{color:#b3261e;border-color:#b3261e;background:#fdecea}
+.rc-statusbox{border:2px solid;border-radius:8px;padding:8px 14px;min-width:190px}
+.rc-statusbox.paid{color:#1e7d46;border-color:#1e7d46;background:#e6f4ea}
+.rc-statusbox.due{color:#b3261e;border-color:#b3261e;background:#fdecea}
+.rc-statusbox-head{font-weight:800;letter-spacing:1.5px;font-size:13px;text-transform:uppercase;margin-bottom:4px}
+.rc-statusbox table{width:100%;border-collapse:collapse}
+.rc-statusbox td{padding:3px 0;font-weight:700}
+.rc-statusbox .rc-num{text-align:right;white-space:nowrap;padding-left:24px}
 .rc-sign{display:flex;flex-wrap:wrap;gap:34px;justify-content:space-between;margin-top:52px}
 .rc-sign div{flex:1;min-width:170px;border-top:1px solid #44586e;padding-top:6px;color:#44586e;font-size:13px;text-align:center}
 .rc-foot{text-align:center;color:#66788a;font-size:12px;margin-top:26px;border-top:1px solid #e4ebf3;padding-top:12px}
@@ -651,6 +658,22 @@ function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function fmtDate(v){var s=String(v==null?'':v);var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+m[2]+'-'+m[1]:s}
 function fmtTextDates(v){return String(v==null?'':v).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3-$2-$1')}
 function fmtMonth(v){var m=String(v==null?'':v).match(/^(\d{4})-(\d{2})$/);return m?m[2]+'-'+m[1]:String(v==null?'':v)}
+/* Sheets stores time-only cells as 1899-12-30 + time; never show that date.
+   normTime -> 'HH:MM' (time-input value) or ''; fmtTime -> 'h:MM AM/PM' or ''. */
+function normTime(v){
+  var s=String(v==null?'':v).trim();if(!s)return '';
+  var m=s.match(/(?:^|[T ])(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*([AaPp][Mm])?\s*(?:Z|[+-]\d{2}:?\d{2})?$/);
+  if(!m)return '';
+  var h=Number(m[1]),mi=Number(m[2]);
+  if(m[3]){if(h<1||h>12)return '';h=(h%12)+(/p/i.test(m[3])?12:0)}
+  if(h>23||mi>59)return '';
+  return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+}
+function fmtTime(v){
+  var t=normTime(v);if(!t)return '';
+  var h=Number(t.slice(0,2)),ap=h>=12?'PM':'AM';
+  return (h%12||12)+':'+t.slice(3)+' '+ap;
+}
 function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)})}
 function msg(text,kind){var m=$('msg');m.textContent=text||'';m.className='msg '+(text?(kind||'ok'):'');if(text)window.scrollTo(0,0)}
 function authInfo(text){var m=$('authMsg');if(m){m.textContent=text;m.className='auth-msg show'}}
@@ -1247,7 +1270,7 @@ function delTx(id){
 /* ---- Generic entities: bookings/materials/loans/investments ---- */
 var ENT={
  bookings:{title:'Bookings',list:'listBookings',upsert:'upsertBooking',del:'deleteBooking',
-  fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date','date'],['startTime','Start time','time'],['endTime','End time','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
+  fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date from','date'],['eventDateTo','Event date to','date'],['startTime','Time from','time'],['endTime','Time to','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
   cols:[['eventDate','Date','date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['paidTotal','Paid total','paidTotal'],['dueAmount','Due','dueCalc'],['status','Status']]},
  materials:{title:'Materials',list:'listMaterials',upsert:'upsertMaterial',del:'deleteMaterial',
   fields:[['item','Item','dropdown','materialItems'],['quantity','Quantity','number'],['unit','Unit','dropdown','materialUnits'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
@@ -1270,7 +1293,7 @@ function fieldHtml(prefix,f,val){
       '<input id="'+id+'" placeholder="'+f[1]+'" style="margin-top:6px" value="'+esc(val==null?'':val)+'"></div>';
   }
   if(f[2]==='select')return '<div><label>'+f[1]+'</label><select id="'+id+'">'+opts(f[3],val||f[3][0])+'</select></div>';
-  return '<div><label>'+f[1]+'</label><input id="'+id+'" type="'+f[2]+'" value="'+esc(val==null?'':val)+'"></div>';
+  return '<div><label>'+f[1]+'</label><input id="'+id+'" type="'+f[2]+'" value="'+esc(f[2]==='time'?normTime(val):(val==null?'':val))+'"></div>';
 }
 function renderEntity(key){
   var c=ENT[key],ed=S.editing[key];
@@ -1311,7 +1334,7 @@ function loadEntity(key){
       ((r.items||[]).map(function(x){
         return '<tr>'+c.cols.map(function(col){
           var v=col[2]==='paidTotal'?bookingPaidTotal(x):col[2]==='dueCalc'?bookingDue(x):x[col[0]];
-          return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):col[2]==='date'?esc(fmtDate(v)):esc(v))+'</td>'}).join('')+
+          return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):col[2]==='date'?esc(col[0]==='eventDate'?fmtDateRange(x):fmtDate(v)):(col[2]==='time'||col[0]==='startTime'||col[0]==='endTime')?esc(fmtTime(v)):esc(v))+'</td>'}).join('')+
           '<td><button class="ghost" onclick="editEntity(\''+key+'\',\''+esc(x.id)+'\')">Edit</button> '+
           (key==='bookings'?'<button class="ghost" onclick="payBooking(\''+esc(x.id)+'\')">'+(bookingDue(x)>0?'Pay':'Payments')+'</button> <button class="ghost" onclick="bookingReceipt(\''+esc(x.id)+'\')">Receipt</button> ':'')+
           (isAdmin()?'<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
@@ -1382,7 +1405,7 @@ function payBooking(id){
   var m=document.createElement('div');m.id='payModal';m.className='sirfile-modal';
   m.innerHTML='<div class="pay-box"><div class="sirfile-head"><b>Booking payment - '+esc(x.customerName)+'</b>'+
     '<button class="ghost" onclick="closePayBooking()">Close</button></div>'+
-    '<p class="muted">'+esc(fmtDate(x.eventDate))+' &middot; '+esc(x.hall)+' &middot; Rent '+money(x.totalRent)+
+    '<p class="muted">'+esc(fmtDateRange(x))+' &middot; '+esc(x.hall)+' &middot; Rent '+money(x.totalRent)+
     ' &middot; Paid '+money(bookingPaidTotal(x))+' &middot; <b>Due '+money(due)+'</b></p>'+
     bookingHistoryHtml(x)+
     (due>0?'<div class="row"><div><label>Payment amount</label><input id="payAmount" type="number" min="0" step="any" value="'+esc(due)+'"></div>'+
@@ -1414,6 +1437,7 @@ function saveBookingPayment(id){
 
 
 /* ---- Booking receipt / invoice ---- */
+function fmtDateRange(x){var f=fmtDate(x.eventDate),t=x.eventDateTo&&String(x.eventDateTo).slice(0,10)!==String(x.eventDate||'').slice(0,10)?fmtDate(x.eventDateTo):'';return t?f+' to '+t:f}
 function receiptNo(x){return x.receiptNo||('NSCC-'+String(x.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase())}
 function bookingReceipt(id){
   var x=(S.cache.bookings||{})[id];if(!x)return;
@@ -1421,7 +1445,7 @@ function bookingReceipt(id){
   var due=bookingDue(x),paid=bookingPaidTotal(x),pays=bookingPayments(x);
   var later=pays.reduce(function(t,p){return t+(Number(p.amount)||0)},0);
   var isPaid=due<=0;
-  var time=[x.startTime,x.endTime].filter(Boolean).join(' - ');
+  var time=[fmtTime(x.startTime),fmtTime(x.endTime)].filter(Boolean).join(' - ');
   var payRows='';
   if(Number(x.advancePaid)>0)payRows+='<tr><td>Advance payment</td><td>'+esc(fmtDate(x.advanceDate||'-'))+'</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>';
   pays.forEach(function(p){
@@ -1436,21 +1460,22 @@ function bookingReceipt(id){
     '<button class="ghost" onclick="closeReceipt()">Close</button></div></div>'+
     '<div class="receipt-paper" id="receiptPaper">'+
     '<div class="rc-head"><h2>'+esc(S.biz==='community-center'?'North Star Community Center':bizName())+'</h2>'+
-    '<div class="rc-sub">Hall Booking</div><span class="rc-title">RECEIPT / INVOICE</span></div>'+
+    (S.biz==='community-center'?'<div class="rc-sub">College Mor, Kurigram</div>':'')+
+    '<div class="rc-sub">Hall Booking</div><span class="rc-title">INVOICE</span></div>'+
     '<div class="rc-meta"><span>Receipt no: <b>'+esc(receiptNo(x))+'</b></span>'+
     '<span>Issued: <b>'+esc(fmtDate(today()))+'</b></span>'+
-    '<span>Booking status: <b>'+esc(x.status||'-')+'</b></span></div>'+
+    '</div>'+
     '<div class="rc-grid">'+
     cell('Customer',x.customerName)+cell('Phone',x.phone)+
-    cell('Event date',fmtDate(x.eventDate))+cell('Time',time)+
+    cell('Event date',fmtDateRange(x))+cell('Time',time)+
     cell('Hall',x.hall)+cell('Event type',x.eventType)+
     '</div>'+
     '<table class="rc-table"><tr><th>Description</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+
-    '<tr><td>Hall rent'+(x.hall?' - '+esc(x.hall):'')+(x.eventType?' ('+esc(x.eventType)+')':'')+'</td><td>'+esc(fmtDate(x.eventDate||'-'))+'</td><td class="rc-num">'+money(x.totalRent)+'</td></tr></table>'+
+    '<tr><td>Hall rent'+(x.hall?' - '+esc(x.hall):'')+(x.eventType?' ('+esc(x.eventType)+')':'')+'</td><td>'+esc(fmtDateRange(x)||'-')+'</td><td class="rc-num">'+money(x.totalRent)+'</td></tr></table>'+
     '<h3 style="margin:14px 0 4px;color:#1f3864;font-size:15px">Payments received</h3>'+
     '<table class="rc-table"><tr><th>Payment</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+payRows+'</table>'+
     '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between">'+
-    '<span class="rc-status '+(isPaid?'paid':'due')+'">'+(isPaid?'PAID':'DUE '+money(due))+'</span>'+
+    '<div class="rc-statusbox '+(isPaid?'paid':'due')+'"><div class="rc-statusbox-head">Status</div><table><tr><td>Paid</td><td class="rc-num">'+money(paid)+'</td></tr><tr><td>Due</td><td class="rc-num">'+money(Math.max(due,0))+'</td></tr></table></div>'+
     '<div class="rc-totals"><table>'+
     '<tr><td>Total rent</td><td class="rc-num">'+money(x.totalRent)+'</td></tr>'+
     '<tr><td>Advance paid</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>'+
@@ -1998,7 +2023,8 @@ function reportSectionHtml(sec){
   var rows=items.map(function(x){
     return '<tr>'+cols.map(function(c){
       var raw=x[c[1]]==null?'':String(x[c[1]]);
-      if(c[1]==='Date'||c[1]==='eventDate'||c[1]==='date'||c[1]==='startDate'||c[1]==='dueDate')raw=fmtDate(raw);
+      if(c[1]==='eventDate')raw=fmtDateRange(x);else if(c[1]==='Date'||c[1]==='date'||c[1]==='startDate'||c[1]==='dueDate')raw=fmtDate(raw);
+      else if(c[1]==='startTime'||c[1]==='endTime')raw=fmtTime(raw);
       else if(c[1]==='Notes'||c[1]==='notes')raw=fmtTextDates(raw);
       return '<td>'+(c[2]==='money'?money(x[c[1]]):esc(raw))+'</td>';
     }).join('')+'</tr>';
