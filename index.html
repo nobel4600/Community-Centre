@@ -1655,7 +1655,9 @@ function renderSettings(){
     (s.codeSet?'<label><input type="checkbox" id="setSignupClear"> Remove secret code (close sign up)</label>':'')+
     '</div></div>'+
     '<button class="primary" onclick="saveSettings()">Save settings</button> '+
-    '<button class="ghost" onclick="backupNow()">Backup now</button></div>'+
+    '<button class="ghost" onclick="backupNow()">Backup now</button>'+
+    '<p class="muted">Backup saves a full copy of the whole database (all sheets: accounts, land, doctors, patients, users, documents) plus the accounts CSV, in the private Backups folder in Drive. The full copy also contains password hashes (never plain passwords) - keep that folder private, do not share it.</p>'+
+    '<div id="backupResult"></div></div>'+
     '<div class="card"><h2>Businesses / tabs</h2><div id="bizList">Loading...</div>'+
     '<h3>Add business</h3><div class="row"><div><label>Name</label><input id="bizNewName" placeholder="e.g. New Shop"></div>'+
     '<div><label>Type</label><select id="bizNewType"><option value="business">Business</option><option value="finance">Finance</option><option value="land">Land</option><option value="marketing">Marketing</option></select></div>'+
@@ -1680,7 +1682,15 @@ function saveSettings(){
     .then(function(s){S.settings=s;$('appTitle').textContent=s.appName;msg('Settings saved for everyone.');renderSettings()}).catch(fail);
 }
 function backupNow(){
-  api('backupNow',{}).then(function(r){msg('Backup saved: '+r.fileName)}).catch(fail);
+  msg('Making full backup...');
+  api('backupNow',{}).then(function(r){
+    msg('Full backup saved.');
+    var el=$('backupResult');
+    if(el&&r.fullBackup){
+      el.innerHTML='<p>Full database copy: <a href="'+esc(r.fullBackup.url)+'" target="_blank" rel="noopener">'+esc(r.fullBackup.fileName)+'</a><br>'+
+      'Accounts CSV: <a href="'+esc(r.csv.url)+'" target="_blank" rel="noopener">'+esc(r.csv.fileName)+'</a></p>';
+    }
+  }).catch(fail);
 }
 function loadBizAdmin(){
   api('listBusinesses',{includeInactive:true}).then(function(list){
