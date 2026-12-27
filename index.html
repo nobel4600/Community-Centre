@@ -250,7 +250,7 @@ function enterApp(){
   }
   $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');
   $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
-  $('who').textContent=S.user.name+' - '+S.user.mobile+' - '+S.user.role;
+  var mob=String(S.user.mobile||'');if(/^1[3-9]\d{8}$/.test(mob))mob='0'+mob;$('who').textContent=S.user.name+' - '+mob+' - '+S.user.role;
   buildNav();queueBar();flushQueue();
   showView('dashboard'); /* show page at once, fill in when data arrives */
   var bizAtStart=S.biz;
