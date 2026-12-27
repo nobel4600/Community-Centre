@@ -869,29 +869,24 @@ function bizType(){
 function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
 function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
 var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['sirfiles',"All Dolil PDF"],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
-/* Tabs belong to the selected business: pick Community Center and only
-   its tabs show; Finance has no Bookings/Materials; Land & Property
-   shows the Land File instead of Transactions. Land File additionally
-   requires land-property access. All Database/Users/Settings: Admin only. */
+/* Tabs belong to the selected business: each business shows only its
+   own relevant tabs. All Database/Users/Settings: Admin only. */
 function allowedViews(){
   if(hasNoAccess())return [];
-  var type=bizType(),views;
-  if(type==='finance')views=['dashboard','transactions','loans','investments','documents','reports'];
-  else if(type==='land'){
-    views=['dashboard'];
-    if(canAccessBiz('land-property'))views.push('land','sirfiles');
-    views.push('documents','reports');
-  }
-  else if(type==='marketing')views=['dashboard','doctors','documents','reports'];
-  else if(S.biz==='clinic')views=['dashboard','patients','transactions','bookings','materials','loans','investments','documents','reports'];
-  else views=['dashboard','transactions','bookings','materials','loans','investments','documents','reports'];
-  if(S.user&&S.user.role==='admin'){if(views.indexOf('sirfiles')<0)views.push('sirfiles');views=views.concat(['database','users','settings'])}
+  var views;
+  if(S.biz==='land-property')views=['dashboard','transactions','land','sirfiles','documents','reports'];
+  else if(S.biz==='community-center')views=['dashboard','transactions','bookings','materials','documents','reports'];
+  else if(S.biz==='sirs-finance')views=['dashboard','transactions','loans','investments','documents','reports'];
+  else if(S.biz==='clinic')views=['dashboard','patients','transactions','documents','reports'];
+  else if(S.biz==='marketing')views=['dashboard','doctors','documents','reports'];
+  else views=['dashboard','transactions','documents','reports'];
+  if(S.user&&S.user.role==='admin')views=views.concat(['database','users','settings']);
   return views;
 }
 function buildNav(){
-  var allowed=allowedViews();
-  $('nav').innerHTML=VIEWS.filter(function(v){return allowed.indexOf(v[0])>=0})
-    .map(function(v){return '<button data-v="'+v[0]+'" onclick="showView(\''+v[0]+'\')">'+v[1]+'</button>'}).join('');
+  var labels={};VIEWS.forEach(function(v){labels[v[0]]=v[1]});
+  $('nav').innerHTML=allowedViews()
+    .map(function(id){return '<button data-v="'+id+'" onclick="showView(\''+id+'\')">'+labels[id]+'</button>'}).join('');
 }
 function showView(v){
   if(hasNoAccess()&&v!=='password'){
