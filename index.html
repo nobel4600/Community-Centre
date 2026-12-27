@@ -526,7 +526,7 @@ try{setLampColour(localStorage.getItem('cc_lamp_colour')||'amber')}catch(e){setL
 /* Fireflies around the lamp; colour follows --lamp vars. Card inert until pull. */
 (function makeFireflies(){
   var box=$('fireflies');if(!box)return;
-  for(var i=0;i<28;i++){
+  for(var i=0;i<80;i++){
     var f=document.createElement('span');f.className='firefly';
     var size=(3+Math.random()*4).toFixed(1);
     f.style.width=size+'px';f.style.height=size+'px';
