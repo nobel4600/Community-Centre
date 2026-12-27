@@ -286,20 +286,18 @@ header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgb
 .app-hero .credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 7px;margin-top:14px;line-height:1.3}
 .app-hero .credit-by{font-size:12px;color:#b9c8e8}
 .app-hero .credit-name{font-family:"Dancing Script","Allura",cursive;font-weight:700;font-style:normal;font-size:26px;color:#00ff00}
-.app-hero .shape.s1{width:84px;height:84px;left:6%;top:14%}
-.app-hero .shape.s2{width:40px;height:40px;right:11%;top:16%}
-.app-hero .shape.s3{width:120px;height:120px;right:4%;bottom:-34px}
-.app-hero .shape.s4{width:62px;height:62px;left:13%;bottom:-16px}
-.app-hero .shape.s5{left:23%;top:10%}
-.app-hero .shape.s6{right:25%;bottom:14%}
-.app-hero .shape.s7{width:26px;height:26px;left:37%;bottom:8%}
-.app-hero .shape.s8{width:46px;height:46px;right:35%;top:7%}
+.app-hero .shape.s1{width:72px;height:72px;left:5%;top:16%}
+.app-hero .shape.s2{width:44px;height:44px;right:7%;top:14%}
+.app-hero .shape.s3{width:64px;height:64px;right:5%;bottom:8%}
+.app-hero .shape.s4{width:66px;height:66px;left:6%;bottom:10%}
+.app-hero .shape.s5{width:52px;height:52px;left:24%;top:8%}
+.app-hero .shape.s6{width:52px;height:52px;right:24%;bottom:10%}
+.app-hero .shape.s1.hero-icon{color:rgba(82,196,151,.46)}
 .app-hero .shape.hero-icon{background:none;border:0;transform:none;color:rgba(140,185,255,.46)}
 .app-hero .shape.hero-icon:before,.app-hero .shape.hero-icon:after{content:none}
 .app-hero .shape.hero-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .app-hero .shape.hero-icon .icon-fill{fill:currentColor;stroke:none}
-.app-hero .shape.s3.hero-icon{color:rgba(120,165,245,.30)}
-.app-hero .shape.s6.hero-icon{width:34px;height:34px;transform:scale(.7)}
+.app-hero .shape.s3.hero-icon{color:rgba(120,165,245,.38)}
 #main nav{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgba(16,32,64,.08);padding:10px;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:16px 0 4px}
 #main nav button{flex:none;border-radius:20px;padding:9px 16px;font-weight:600;color:var(--text)}
 #main nav button:hover{border-color:#0b84e3;color:#0b84e3}
@@ -425,10 +423,12 @@ body.dark #view-sirfiles th{background:#1d2c44;color:var(--text)}
   <button type="button" id="menuBtn" onclick="toggleSidebar()" aria-label="Open menu">&#9776; Menu</button>
 </header>
 <section id="appHero" class="app-hero hidden" aria-label="Welcome">
-  <span class="shape hero-icon s1" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M6 30 32 9l26 21"/><path d="M11 27v29h42V27"/><path d="M6 30h52M16 56V36h32v20"/><path d="M28 56V43a4 4 0 0 1 8 0v13"/><path d="M20 31h6v6h-6zM38 31h6v6h-6zM23 34h.01M41 34h.01"/><path class="icon-fill" d="M30 15h4v4h4v4h-4v4h-4v-4h-4v-4h4Z" opacity=".7"/></svg></span><span class="shape hero-icon s2" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><path d="M32 20v24M20 32h24"/></svg></span>
-  <span class="shape hero-icon s3" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 58S13 43 13 27a19 19 0 1 1 38 0c0 16-19 31-19 31Z"/><circle cx="32" cy="27" r="11"/><path d="M21 27h22M32 16c4 4 4 18 0 22M32 16c-4 4-4 18 0 22"/><path d="M7 61h50" stroke-dasharray="4 5"/></svg></span><span class="shape hero-icon s4" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="23" cy="20" r="8"/><path d="M15 18c2-6 14-6 16 0M7 55c1-12 7-19 16-19s15 7 16 19"/><path d="M17 42l6 6 6-6M23 48v7"/><circle cx="47" cy="24" r="6"/><path d="M42 37c8-1 14 6 15 18M47 42l3 4 4-3"/></svg></span>
-  <span class="shape hero-icon s5" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="icon-fill" d="M25 9h14v16h16v14H39v16H25V39H9V25h16Z"/></svg></span><span class="shape hero-icon s6" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="19" stroke-dasharray="3 4"/><path d="M32 16v32M41 24c-2-3-5-4-9-4-6 0-10 3-10 8 0 12 20 6 20 16 0 5-4 8-10 8-4 0-7-2-9-5"/></svg></span>
-  <span class="shape hero-icon s7" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 26v13h9l26 15V11L17 26H8Z"/><path d="M43 11v43M17 39v10a5 5 0 0 0 10 0v-5"/><path d="M12 30h.01M50 23c4 5 4 14 0 19M55 17c7 8 7 23 0 31"/></svg></span><span class="shape hero-icon s8" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="5" y="17" width="54" height="32" rx="4"/><rect x="10" y="22" width="44" height="22" rx="3" stroke-dasharray="3 4"/><circle cx="32" cy="33" r="9"/><path d="M32 27v12M36 30c-1-1-2-2-4-2-3 0-5 1-5 3 0 5 9 3 9 7 0 2-2 3-4 3-2 0-3-1-4-2M13 25h.01M51 41h.01"/></svg></span>
+  <span class="shape hero-icon s1" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="9" y="7" width="46" height="50" rx="5"/><path d="M9 19h46M9 31h46M9 43h46M24 7v50M40 7v50"/><path d="M15 13h.01M31 13h.01M47 13h.01"/><path d="m17 36 7 8-7 8M31 36l-7 8 7 8" stroke-width="3.2"/></svg></span>
+  <span class="shape hero-icon s2" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><path d="M32 20v24M20 32h24"/></svg></span>
+  <span class="shape hero-icon s3" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 58S13 43 13 27a19 19 0 1 1 38 0c0 16-19 31-19 31Z"/><circle cx="32" cy="27" r="11"/><path d="M21 27h22M32 16c4 4 4 18 0 22M32 16c-4 4-4 18 0 22"/><path d="M7 61h50" stroke-dasharray="4 5"/></svg></span>
+  <span class="shape hero-icon s4" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="30" rx="3"/><rect x="17" y="17" width="30" height="20" rx="2"/><path d="M7 49h50l-4 6H11Z"/><path d="M27 49h10M32 23v8M27 27h10"/></svg></span>
+  <span class="shape hero-icon s5" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M57 7 29 57l-6-19L4 32Z"/><path d="m23 38 34-31M23 38l8 9 7-12"/></svg></span>
+  <span class="shape hero-icon s6" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="19" stroke-dasharray="3 4"/><path d="M32 16v32M41 24c-2-3-5-4-9-4-6 0-10 3-10 8 0 12 20 6 20 16 0 5-4 8-10 8-4 0-7-2-9-5"/></svg></span>
   <div class="app-hero-inner">
     <h2>Welcome</h2>
     <p class="app-eyebrow">Popular Administration System</p>
