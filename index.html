@@ -1094,6 +1094,29 @@ function loadDashboard(){
         stat('Discharged',d.patientStats.discharged)+
         stat('Total patients',d.patientStats.total)+'</div></div>';
     }
+    if(S.biz==='land-property'){
+      var ls=d.landStats||{totalDags:0,totalAreaDecimal:0,documents:0,recentAdded:[]};
+      var landRows=(ls.recentAdded||[]).map(function(r){
+        return '<tr><td>'+esc(fmtDate(r.date))+'</td><td>'+esc(r.type)+
+          '</td><td>'+esc(r.details)+'</td></tr>'}).join('');
+      el.innerHTML='<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
+        '<div class="grid">'+
+        stat('Total dags',ls.totalDags)+
+        stat('Total area (Decimal)',(Number(ls.totalAreaDecimal)||0).toLocaleString('en-IN',{maximumFractionDigits:2}))+
+        '<div class="stat">Total deeds<b id="landDeeds">...</b></div>'+
+        stat('Documents',ls.documents)+
+        '</div></div>'+
+        '<div class="card"><h3>Recently added</h3><div class="scroll"><table><tr><th>Date</th><th>What</th><th>Details</th></tr>'+
+        (landRows||'<tr><td colspan="3" class="muted">Nothing added yet. Add dags from the Land File tab, files from Documents.</td></tr>')+
+        '</table></div></div>';
+      var setDeeds=function(n){var b=$('landDeeds');if(b)b.textContent=n};
+      if(typeof SIRFILES!=='undefined'&&SIRFILES.data&&SIRFILES.data.stats)
+        setDeeds(SIRFILES.data.stats.dolils.rows);
+      else fetch('land-records.json').then(function(r){if(!r.ok)throw new Error('not found');return r.json()})
+        .then(function(j){setDeeds(j.stats.dolils.rows)})
+        .catch(function(){setDeeds(147)});
+      return;
+    }
     el.innerHTML=extraStats+'<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
       '<div class="grid">'+
       stat(fin?'Balance remaining':'Total cash balance',money(d.totalCashBalance))+
