@@ -391,6 +391,16 @@ body.dark #view-sirfiles{--sir-line:#3d5470}
 #view-sirfiles tr:last-child td{border-bottom:0}
 #view-sirfiles th{position:sticky;top:0;z-index:2;background:#e3ebf5;color:var(--navy)}
 body.dark #view-sirfiles th{background:#1d2c44;color:var(--text)}
+/* All data tables site-wide: column/row dividers like All Dolil PDF */
+:root{--tbl-line:#aebfd2}body.dark{--tbl-line:#3d5470}
+.scroll{overflow:auto;max-height:72vh;border:1px solid var(--tbl-line);border-radius:8px}
+.scroll table{border-collapse:separate;border-spacing:0}
+.scroll th,.scroll td{border-right:1px solid var(--tbl-line);border-bottom:1px solid var(--tbl-line);padding:8px}
+.scroll th:last-child,.scroll td:last-child{border-right:0}
+.scroll tr:last-child td{border-bottom:0}
+.scroll th{position:sticky;top:0;z-index:2;background:#e3ebf5;color:var(--navy)}
+body.dark .scroll th{background:#1d2c44;color:var(--text)}
+.pay-box{background:var(--card);color:var(--text);border-radius:14px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -912,7 +922,8 @@ function showView(v){
   else if(v==='users')renderUsers();
   else if(v==='settings')renderSettings();
 }
-function staffNote(){return S.user.role==='staff'?'<p class="muted">Staff can add entries and edit/delete only their own entries from today.</p>':''}
+function isAdmin(){return !!(S.user&&S.user.role==='admin')}
+function staffNote(){return S.user.role==='staff'?'<p class="muted">Staff can add entries and edit only their own entries from today. Only Admin can delete.</p>':''}
 function opts(list,val){return list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
 /* ---- Form draft autosave (this device only, localStorage) ----
    Typing in an entry form saves a draft per form + business (+ record id
@@ -1092,7 +1103,7 @@ function loadTransactions(){
     S.cache.tx={};(r.items||[]).forEach(function(x){S.cache.tx[x.id]=x});
     $('txList').innerHTML='<p class="muted">'+r.total+' entries</p><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+
       ((r.items||[]).map(function(x){
-        return txRow(x).replace('</td></tr>',' <button class="danger" onclick="delTx(\''+esc(x.id)+'\')">Delete</button></td></tr>');
+        return txRow(x).replace('</td></tr>',(isAdmin()?' <button class="danger" onclick="delTx(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>');
       }).join('')||'<tr><td colspan="6" class="muted">No entries.</td></tr>')+'</table></div>';
   }).catch(fail);
 }
@@ -1143,7 +1154,7 @@ function delTx(id){
 var ENT={
  bookings:{title:'Bookings',list:'listBookings',upsert:'upsertBooking',del:'deleteBooking',
   fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date','date'],['startTime','Start time','time'],['endTime','End time','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
-  cols:[['eventDate','Date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['dueAmount','Due','money'],['status','Status']]},
+  cols:[['eventDate','Date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['paidTotal','Paid total','paidTotal'],['dueAmount','Due','dueCalc'],['status','Status']]},
  materials:{title:'Materials',list:'listMaterials',upsert:'upsertMaterial',del:'deleteMaterial',
   fields:[['item','Item','text'],['quantity','Quantity','number'],['unit','Unit','text'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
   cols:[['date','Date'],['item','Item'],['quantity','Qty'],['unit','Unit'],['unitPrice','Unit price','money'],['totalPrice','Total','money'],['supplier','Supplier']]},
@@ -1165,6 +1176,7 @@ function renderEntity(key){
     '<div class="row">'+c.fields.map(function(f){
       var v=ed?ed[f[0]]:(f[2]==='date'?today():'');
       return fieldHtml(key,f,v)}).join('')+'</div>'+
+    (key==='bookings'?'<div id="bookingPaySummary" style="margin-top:10px"></div>':'')+
     '<p class="muted hidden" id="draftNote-'+key+'"></p>'+
     '<button class="primary" onclick="saveEntity(\''+key+'\')">'+(ed?'Save changes':'Add')+'</button> '+
     (ed?'<button class="ghost" onclick="cancelEntity(\''+key+'\')">Cancel edit</button>':'')+
@@ -1172,6 +1184,7 @@ function renderEntity(key){
     '<div class="narrow"><button class="primary" onclick="loadEntity(\''+key+'\')">Search</button></div></div>'+
     '<div id="'+key+'List" style="margin-top:12px">Loading...</div></div>';
   bindDraft(key,S.biz,c.fields.map(function(f){return key+'_'+f[0]}),ed?ed.id:null,'draftNote-'+key);
+  if(key==='bookings')bookingPaySummary();
   loadEntity(key);
 }
 function cancelEntity(key){
@@ -1187,9 +1200,11 @@ function loadEntity(key){
       c.cols.map(function(col){return '<th>'+col[1]+'</th>'}).join('')+'<th></th></tr>'+
       ((r.items||[]).map(function(x){
         return '<tr>'+c.cols.map(function(col){
-          return '<td>'+(col[2]==='money'?money(x[col[0]]):esc(x[col[0]]))+'</td>'}).join('')+
+          var v=col[2]==='paidTotal'?bookingPaidTotal(x):col[2]==='dueCalc'?bookingDue(x):x[col[0]];
+          return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):esc(v))+'</td>'}).join('')+
           '<td><button class="ghost" onclick="editEntity(\''+key+'\',\''+esc(x.id)+'\')">Edit</button> '+
-          '<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button></td></tr>';
+          (key==='bookings'?'<button class="ghost" onclick="payBooking(\''+esc(x.id)+'\')">'+(bookingDue(x)>0?'Pay':'Payments')+'</button> ':'')+
+          (isAdmin()?'<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
       }).join('')||'<tr><td class="muted">No records.</td></tr>')+'</table></div>';
   }).catch(fail);
 }
@@ -1200,6 +1215,7 @@ function saveEntity(key){
     var v=$(key+'_'+f[0]).value;
     p[f[0]]=f[2]==='number'?(Number(v)||0):v;
   });
+  if(key==='bookings')p.payments=ed?bookingPayments(ed):[];
   api(c.upsert,p).then(function(r){
     if(r.conflict){msg('Someone else changed this record. Reloaded - please check.','warn')}
     else msg('Saved.');
@@ -1210,6 +1226,71 @@ function saveEntity(key){
 function delEntity(key,id){
   if(!confirm('Delete this record?'))return;
   api(ENT[key].del,{id:id}).then(function(){clearDraft(key,S.biz,id);msg('Deleted.');loadEntity(key)}).catch(fail);
+}
+
+/* ---- Booking payments: advance + later payments, due auto ---- */
+function bookingPayments(x){
+  var a=x?x.payments:[];
+  if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a=[]}}
+  return Array.isArray(a)?a.filter(function(p){return Number(p.amount)>0}):[];
+}
+function bookingPaidTotal(x){
+  if(x&&x.paidTotal!=null&&bookingPayments(x).length===0&&Number(x.paidTotal)>=(Number(x.advancePaid)||0))return Number(x.paidTotal)||0;
+  return (Number(x&&x.advancePaid)||0)+bookingPayments(x).reduce(function(t,p){return t+(Number(p.amount)||0)},0);
+}
+function bookingDue(x){return (Number(x&&x.totalRent)||0)-bookingPaidTotal(x)}
+function bookingHistoryHtml(x){
+  var rows=[];
+  if(Number(x.advancePaid)>0)rows.push('<tr><td>Advance</td><td></td><td>'+money(x.advancePaid)+'</td></tr>');
+  bookingPayments(x).forEach(function(p){
+    rows.push('<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' ('+esc(p.byName)+')':'')+'</td><td>'+esc(p.date)+'</td><td>'+money(p.amount)+'</td></tr>')});
+  if(!rows.length)return '<p class="muted">No payment yet.</p>';
+  return '<div class="scroll"><table><tr><th>Payment</th><th>Date</th><th>Amount</th></tr>'+rows.join('')+
+    '<tr><td><b>Paid total</b></td><td></td><td><b>'+money(bookingPaidTotal(x))+'</b></td></tr>'+
+    '<tr><td><b>Due</b></td><td></td><td><b>'+money(bookingDue(x))+'</b></td></tr></table></div>';
+}
+function bookingPaySummary(){
+  var box=$('bookingPaySummary');if(!box)return;
+  var ed=S.editing.bookings;
+  function upd(){
+    var total=Number(($('bookings_totalRent')||{}).value)||0;
+    var adv=Number(($('bookings_advancePaid')||{}).value)||0;
+    var later=ed?bookingPayments(ed).reduce(function(t,p){return t+(Number(p.amount)||0)},0):0;
+    box.innerHTML='<p class="muted">Rent '+money(total)+' &middot; Advance '+money(adv)+
+      (later?' &middot; Later payments '+money(later):'')+
+      ' &middot; <b>Due '+money(total-adv-later)+'</b></p>'+
+      (ed?bookingHistoryHtml(ed):'');
+  }
+  ['bookings_totalRent','bookings_advancePaid'].forEach(function(id){
+    var el=$(id);if(el)el.addEventListener('input',upd)});
+  upd();
+}
+function payBooking(id){
+  var x=(S.cache.bookings||{})[id];if(!x)return;
+  closePayBooking();
+  var due=bookingDue(x);
+  var m=document.createElement('div');m.id='payModal';m.className='sirfile-modal';
+  m.innerHTML='<div class="pay-box"><div class="sirfile-head"><b>Booking payment - '+esc(x.customerName)+'</b>'+
+    '<button class="ghost" onclick="closePayBooking()">Close</button></div>'+
+    '<p class="muted">'+esc(x.eventDate)+' &middot; '+esc(x.hall)+' &middot; Rent '+money(x.totalRent)+
+    ' &middot; Paid '+money(bookingPaidTotal(x))+' &middot; <b>Due '+money(due)+'</b></p>'+
+    bookingHistoryHtml(x)+
+    (due>0?'<div class="row"><div><label>Payment amount</label><input id="payAmount" type="number" min="0" step="any" value="'+esc(due)+'"></div>'+
+      '<div><label>Date</label><input id="payDate" type="date" value="'+today()+'"></div>'+
+      '<div><label>Note (optional)</label><input id="payNote" type="text"></div></div>'+
+      '<button class="primary" onclick="saveBookingPayment(\''+esc(x.id)+'\')">Save payment</button>'
+      :'<p class="muted">Fully paid. No due.</p>')+'</div>';
+  m.addEventListener('click',function(e){if(e.target===m)closePayBooking()});
+  document.body.appendChild(m);
+}
+function closePayBooking(){var m=$('payModal');if(m)m.remove()}
+function saveBookingPayment(id){
+  var amount=Number(($('payAmount')||{}).value)||0;
+  if(!(amount>0)){msg('Enter a payment amount.','err');return}
+  api('addBookingPayment',{id:id,amount:amount,date:($('payDate')||{}).value||today(),
+    note:($('payNote')||{}).value||''}).then(function(){
+    closePayBooking();msg('Payment saved.');loadEntity('bookings');
+  }).catch(fail);
 }
 
 
@@ -1292,7 +1373,7 @@ function renderDoctorTable(){
         '<td>'+esc(area)+(x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+'</td>'+
         '<td>'+esc(x.chamber)+(x.speciality?'<div class="muted">'+esc(x.speciality)+'</div>':'')+'</td>'+
         '<td><button class="ghost" onclick="editDoctor(\''+esc(x.id)+'\')">Edit</button> '+
-        '<button class="danger" onclick="delDoctor(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+        (isAdmin()?'<button class="danger" onclick="delDoctor(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
     }).join('')||'<tr><td colspan="6" class="muted">No doctors found.</td></tr>')+'</table></div>';
 }
 function editDoctor(id){S.editing.doctors=(S.cache.doctors||{})[id]||null;renderDoctors();window.scrollTo(0,0)}
@@ -1386,7 +1467,7 @@ function renderPatientTable(){
         (x.status==='Discharged'&&x.dischargeDate?'<div class="muted">'+esc(String(x.dischargeDate).slice(0,10))+'</div>':'')+'</td>'+
         '<td><button class="ghost" onclick="editPatient(\''+esc(x.id)+'\')">Edit</button> '+
         (x.status!=='Discharged'?'<button class="ghost" onclick="dischargePatient(\''+esc(x.id)+'\')">Discharge</button> ':'')+
-        '<button class="danger" onclick="delPatient(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+        (isAdmin()?'<button class="danger" onclick="delPatient(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
     }).join('')||'<tr><td colspan="6" class="muted">No patients found.</td></tr>')+'</table></div>';
 }
 function editPatient(id){S.editing.patients=(S.cache.patients||{})[id]||null;renderPatients();window.scrollTo(0,0)}
@@ -1498,7 +1579,7 @@ function renderLandTable(){
       '<td>'+(n?n+' file'+(n>1?'s':''):'-')+'</td>'+
       '<td><button class="ghost" onclick="S.editing.land=S.cache.land[\''+esc(x.id)+'\'];renderLand();window.scrollTo(0,0)">Edit</button> '+
       '<button class="ghost" onclick="pickLandDoc(\''+esc(x.id)+'\')">Upload doc</button> '+
-      '<button class="danger" onclick="delLand(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+      (isAdmin()?'<button class="danger" onclick="delLand(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
     }).join('')||'<tr><td colspan="10" class="muted">No land records match.</td></tr>')+'</table></div>';
 }
 function exportLandCsv(){
@@ -1679,12 +1760,17 @@ function uploadDoc(){
 function loadDocs(){
   api('listDocuments',{limit:200,businessId:S.biz}).then(function(r){
     S.cache.docs={};(r.items||[]).forEach(function(x){S.cache.docs[x.id]=x});
-    $('docList').innerHTML='<p class="muted">'+r.total+' documents</p><div class="scroll"><table><tr><th>File</th><th>Folder</th><th>Linked</th><th>Move to</th></tr>'+
+    $('docList').innerHTML='<p class="muted">'+r.total+' documents</p><div class="scroll"><table><tr><th>File</th><th>Folder</th><th>Linked</th><th>Move to</th>'+(isAdmin()?'<th></th>':'')+'</tr>'+
       ((r.items||[]).map(function(x){
         return '<tr><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.fileName)+'</a></td><td>'+esc(x.folderName)+'</td><td>'+esc(x.linkedId)+'</td>'+
-        '<td><select onchange="moveDoc(\''+esc(x.id)+'\',this.value)"><option value="">Move...</option>'+opts(S.cache.folders||['Documents'])+'</select></td></tr>';
+        '<td><select onchange="moveDoc(\''+esc(x.id)+'\',this.value)"><option value="">Move...</option>'+opts(S.cache.folders||['Documents'])+'</select></td>'+
+        (isAdmin()?'<td><button class="danger" onclick="delDoc(\''+esc(x.id)+'\')">Delete</button></td>':'')+'</tr>';
       }).join('')||'<tr><td colspan="4" class="muted">No documents.</td></tr>')+'</table></div>';
   }).catch(fail);
+}
+function delDoc(id){
+  if(!confirm('Delete this document record?'))return;
+  api('deleteDocument',{id:id}).then(function(){msg('Deleted.');loadDocs()}).catch(fail);
 }
 function moveDoc(id,folder){
   if(!folder)return;
@@ -1802,7 +1888,7 @@ function renderUsers(){
     '<label>Business access (tick only what this user may see)</label>'+
     '<div class="checks" id="uBizChecks">'+bizCheckboxes('uBiz',[])+'</div>'+
     '<button class="primary" onclick="createUser()">Create user</button>'+
-    '<p class="muted">Admin sees everything. Manager/Staff see only the ticked businesses - unticked businesses will not appear for them at all. Example: booking manager = tick North Star Community Center only. Staff can edit/delete only their own entries from today.</p></div>'+
+    '<p class="muted">Admin sees everything. Manager/Staff see only the ticked businesses - unticked businesses will not appear for them at all. Example: booking manager = tick North Star Community Center only. Staff can edit only their own entries from today. Only Admin can delete.</p></div>'+
     '<div class="card"><div id="userList">Loading...</div></div>';
   loadUsers();
 }
