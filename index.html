@@ -38,6 +38,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .folder:hover{border-color:var(--blue)}
 .folder .fname{font-size:17px;font-weight:bold;color:var(--navy)}
 .folder .fmeta{color:var(--muted);font-size:13px;margin-top:4px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.checks label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px;color:var(--text);cursor:pointer}
+.checks input{width:auto;padding:0}
 
 /* Lamp login (2026-11-20 design user loved) */
 .lamp-room{background:radial-gradient(ellipse at 30% 20%,#232a35 0,#11151c 45%,#07090d 100%);border-radius:14px;margin:14px 0;padding:34px 22px;min-height:560px;overflow:hidden;position:relative}
@@ -239,6 +242,12 @@ function changePw(){
     .then(function(){msg('Password changed.');showView('dashboard')}).catch(fail);
 }
 function enterApp(){
+  /* Restricted user: never even start on a business they cannot access
+     (e.g. saved from another account on this device). */
+  var access=(S.user&&S.user.businessAccess)||[];
+  if(S.user&&S.user.role!=='admin'&&access.length&&access.indexOf(S.biz)<0){
+    S.biz=access[0];localStorage.setItem('cc_biz',S.biz);
+  }
   $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');
   $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
   $('who').textContent=S.user.name+' - '+S.user.mobile+' - '+S.user.role;
@@ -253,29 +262,67 @@ function enterApp(){
     if(!S.businesses.some(function(b){return b.id===S.biz&&b.active!==false})){
       var first=S.businesses.filter(function(b){return b.active!==false})[0];S.biz=first?first.id:'community-center';
     }
-    renderBizSel();
-    if(S.biz!==bizAtStart){loadDropdowns();if(S.view==='dashboard')loadDashboard()}
+    renderBizSel();buildNav();
+    if(S.biz!==bizAtStart)loadDropdowns();
+    if(allowedViews().indexOf(S.view)<0&&S.view!=='password')showView('dashboard');
     else if(S.view==='dashboard')loadDashboard(); /* refresh title/balance label */
   }).catch(fail);
 }
+function activeBusinesses(){return S.businesses.filter(function(b){return b.active!==false})}
 function renderBizSel(){
-  $('bizSel').innerHTML=S.businesses.filter(function(b){return b.active!==false})
+  var list=activeBusinesses();
+  $('bizSel').innerHTML=list
     .map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===S.biz?' selected':'')+'>'+esc(b.name)+'</option>'}).join('');
+  /* One business only: no dropdown at all, nothing else to switch to. */
+  $('bizSel').style.display=list.length>1?'':'none';
 }
-function setBusiness(id){S.biz=id;localStorage.setItem('cc_biz',id);loadDropdowns();showView(S.view)}
+function setBusiness(id){
+  if(!canAccessBiz(id))return;
+  S.biz=id;localStorage.setItem('cc_biz',id);
+  buildNav();loadDropdowns();
+  showView(allowedViews().indexOf(S.view)>=0?S.view:'dashboard');
+}
+function canAccessBiz(id){
+  if(!S.user||S.user.role==='admin')return true;
+  var access=S.user.businessAccess||[];
+  return !access.length||access.indexOf(id)>=0;
+}
+function bizType(){
+  var b=S.businesses.filter(function(x){return x.id===S.biz})[0];
+  if(b)return b.type;
+  /* Before the business list loads, known ids still give the right tabs. */
+  if(S.biz==='sirs-finance')return 'finance';
+  if(S.biz==='land-property')return 'land';
+  return 'business';
+}
 function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
 function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
 var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
+/* Tabs belong to the selected business: pick Community Center and only
+   its tabs show; Sir's Finance has no Bookings/Materials; Land & Property
+   shows the Land File instead of Transactions. Land File additionally
+   requires land-property access. All Database/Users/Settings: Admin only. */
+function allowedViews(){
+  var type=bizType(),views;
+  if(type==='finance')views=['dashboard','transactions','loans','investments','documents','reports'];
+  else if(type==='land'){
+    views=['dashboard'];
+    if(canAccessBiz('land-property'))views.push('land');
+    views.push('documents','reports');
+  }
+  else views=['dashboard','transactions','bookings','materials','loans','investments','documents','reports'];
+  if(S.user&&S.user.role==='admin')views=views.concat(['database','users','settings']);
+  return views;
+}
 function buildNav(){
-  $('nav').innerHTML=VIEWS.filter(function(v){
-    if((v[0]==='users'||v[0]==='settings')&&S.user.role!=='admin')return false;
-    if(v[0]==='database'&&S.user.role!=='admin'&&S.user.role!=='manager')return false;
-    return true;
-  }).map(function(v){return '<button data-v="'+v[0]+'" onclick="showView(\''+v[0]+'\')">'+v[1]+'</button>'}).join('');
+  var allowed=allowedViews();
+  $('nav').innerHTML=VIEWS.filter(function(v){return allowed.indexOf(v[0])>=0})
+    .map(function(v){return '<button data-v="'+v[0]+'" onclick="showView(\''+v[0]+'\')">'+v[1]+'</button>'}).join('');
 }
 function showView(v){
+  if(v!=='password'&&S.user&&allowedViews().indexOf(v)<0)v='dashboard';
   S.view=v;msg('');
-  if($('bizSel'))$('bizSel').style.display=(v==='land'?'none':'');
+  if($('bizSel'))$('bizSel').style.display=activeBusinesses().length>1?'':'none';
   VIEWS.concat([['password','']]).forEach(function(x){var el=$('view-'+x[0]);if(el)el.classList.toggle('hidden',x[0]!==v)});
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
   if(v==='dashboard')loadDashboard();
@@ -444,7 +491,7 @@ function fieldHtml(prefix,f,val){
 }
 function renderEntity(key){
   var c=ENT[key],ed=S.editing[key];
-  $('view-'+key).innerHTML='<div class="card"><h2>'+c.title+'</h2>'+staffNote()+
+  $('view-'+key).innerHTML='<div class="card"><h2>'+c.title+' - '+esc(bizName())+'</h2>'+staffNote()+
     '<div class="row">'+c.fields.map(function(f){
       var v=ed?ed[f[0]]:(f[2]==='date'?today():'');
       return fieldHtml(key,f,v)}).join('')+'</div>'+
@@ -456,7 +503,7 @@ function renderEntity(key){
   loadEntity(key);
 }
 function loadEntity(key){
-  var c=ENT[key],p={limit:200};
+  var c=ENT[key],p={limit:200,businessId:S.biz};
   var s=$(key+'Search');if(s&&s.value.trim())p.search=s.value.trim();
   api(c.list,p).then(function(r){
     S.cache[key]={};(r.items||[]).forEach(function(x){S.cache[key][x.id]=x});
@@ -472,7 +519,7 @@ function loadEntity(key){
 }
 function editEntity(key,id){S.editing[key]=(S.cache[key]||{})[id]||null;renderEntity(key);window.scrollTo(0,0)}
 function saveEntity(key){
-  var c=ENT[key],ed=S.editing[key],p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined};
+  var c=ENT[key],ed=S.editing[key],p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined,businessId:ed&&ed.businessId?ed.businessId:S.biz};
   c.fields.forEach(function(f){
     var v=$(key+'_'+f[0]).value;
     p[f[0]]=f[2]==='number'?(Number(v)||0):v;
@@ -589,7 +636,7 @@ function delLand(id){
   api('deleteLand',{id:id}).then(function(){msg('Deleted.');loadLand()}).catch(fail);
 }
 function loadLandDocs(){
-  api('listDocuments',{limit:500}).then(function(r){
+  api('listDocuments',{limit:500,businessId:'land-property'}).then(function(r){
     LAND.docs=(r.items||[]).filter(function(d){
       return d.linkedType==='land'||String(d.folderName||'').toLowerCase().indexOf('land')>=0;
     });
@@ -623,7 +670,8 @@ function sendLandDoc(file,linkedId){
     var base64=String(reader.result).split(',')[1]||'';
     msg('Uploading...','warn');
     api('uploadDocument',{id:uuid(),fileName:file.name,mimeType:file.type,
-      base64:base64,folderName:'Land File',linkedType:'land',linkedId:linkedId||''})
+      base64:base64,folderName:'Land File',linkedType:'land',linkedId:linkedId||'',
+      businessId:'land-property'})
       .then(function(){msg('Land document uploaded.');loadLandDocs()}).catch(fail);
   };
   reader.readAsDataURL(file);
@@ -649,7 +697,7 @@ function loadFolders(){
 }
 function makeFolder(){
   var name=$('newFolder').value.trim();if(!name)return;
-  api('createFolder',{folderName:name}).then(function(){msg('Folder created.');renderDocs()}).catch(fail);
+  api('createFolder',{folderName:name,businessId:S.biz}).then(function(){msg('Folder created.');renderDocs()}).catch(fail);
 }
 function uploadDoc(){
   var input=$('docFile');if(!input.files.length){msg('Choose a file first.','err');return}
@@ -660,14 +708,14 @@ function uploadDoc(){
     var base64=String(reader.result).split(',')[1]||'';
     msg('Uploading...','warn');
     api('uploadDocument',{id:uuid(),fileName:file.name,mimeType:file.type,
-      base64:base64,folderName:$('docFolder').value,
+      base64:base64,folderName:$('docFolder').value,businessId:S.biz,
       linkedType:$('docLinked').value.trim()?'note':'',linkedId:$('docLinked').value.trim()})
       .then(function(){msg('Uploaded.');renderDocs()}).catch(fail);
   };
   reader.readAsDataURL(file);
 }
 function loadDocs(){
-  api('listDocuments',{limit:200}).then(function(r){
+  api('listDocuments',{limit:200,businessId:S.biz}).then(function(r){
     S.cache.docs={};(r.items||[]).forEach(function(x){S.cache.docs[x.id]=x});
     $('docList').innerHTML='<p class="muted">'+r.total+' documents</p><div class="scroll"><table><tr><th>File</th><th>Folder</th><th>Linked</th><th>Move to</th></tr>'+
       ((r.items||[]).map(function(x){
@@ -713,11 +761,11 @@ function exportCsv(){
   }).catch(fail);
 }
 
-/* ---- All Database (Admin/Manager sheet browser) ---- */
+/* ---- All Database (Admin only sheet browser) ---- */
 var DB={sheet:'',columns:[],rows:[],total:0,search:''};
 function renderDatabase(){
-  if(S.user.role!=='admin'&&S.user.role!=='manager'){
-    $('view-database').innerHTML='<div class="card">Only Admin or Manager can view All Database.</div>';return;
+  if(S.user.role!=='admin'){
+    $('view-database').innerHTML='<div class="card">Only Admin can view All Database.</div>';return;
   }
   DB.sheet='';
   $('view-database').innerHTML='<div class="card"><h2>All Database</h2>'+
@@ -789,27 +837,60 @@ function renderUsers(){
     '<div><label>Mobile number</label><input id="uMobile" inputmode="tel" placeholder="01XXXXXXXXX"></div>'+
     '<div><label>Password (at least 6 characters)</label><input id="uPass" type="password"></div>'+
     '<div><label>Role</label><select id="uRole"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div></div>'+
+    '<label>Business access (tick only what this user may see)</label>'+
+    '<div class="checks" id="uBizChecks">'+bizCheckboxes('uBiz',[])+'</div>'+
     '<button class="primary" onclick="createUser()">Create user</button>'+
-    '<p class="muted">Manager: transactions, finance, land, bookings, documents, reports. Staff: add entries, edit/delete only own entries from today.</p></div>'+
+    '<p class="muted">Admin sees everything. Manager/Staff see only the ticked businesses - unticked businesses will not appear for them at all. Example: booking manager = tick Community Center only. Staff can edit/delete only their own entries from today.</p></div>'+
     '<div class="card"><div id="userList">Loading...</div></div>';
   loadUsers();
 }
+function bizCheckboxes(cls,checkedIds,onchange){
+  /* checkedIds null = all businesses (legacy empty access): all ticked.
+     An array (even empty) = exactly those ticked. */
+  return S.businesses.map(function(b){
+    var on=checkedIds===null||checkedIds.indexOf(b.id)>=0;
+    return '<label><input type="checkbox" class="'+cls+'" value="'+esc(b.id)+'"'+
+      (on?' checked':'')+(onchange?' onchange="'+onchange+'"':'')+'> '+esc(b.name)+
+      (b.active===false?' (inactive)':'')+'</label>';
+  }).join('')||'<span class="muted">Loading businesses...</span>';
+}
+function checkedBiz(cls){
+  return Array.prototype.map.call(
+    document.querySelectorAll('.'+cls+':checked'),
+    function(x){return x.value});
+}
 function loadUsers(){
-  api('listUsers',{}).then(function(list){
-    $('userList').innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Active</th><th></th></tr>'+
+  Promise.all([api('listUsers',{}),
+    api('listBusinesses',{includeInactive:true})]).then(function(res){
+    var list=res[0];S.businesses=res[1]||S.businesses;renderBizSel();
+    if($('uBizChecks'))$('uBizChecks').innerHTML=bizCheckboxes('uBiz',checkedBiz('uBiz'));
+    $('userList').innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Business access</th><th>Active</th><th></th></tr>'+
       (list||[]).map(function(u){
         return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.mobile)+'</td>'+
         '<td><select onchange="updateUser(\''+esc(u.id)+'\',\'role\',this.value)">'+
         ['admin','manager','staff'].map(function(r){return '<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select></td>'+
+        '<td>'+(u.role==='admin'?'<span class="muted">All (Admin)</span>'
+          :'<div class="checks">'+bizCheckboxes('editBiz_'+u.id,(u.businessAccess&&u.businessAccess.length)?u.businessAccess:null,
+              "updateUserAccess('"+u.id+"')")+'</div>')+'</td>'+
         '<td>'+(u.active?'Yes':'No')+'</td>'+
         '<td>'+(u.active?'<button class="danger" onclick="disableUser(\''+esc(u.id)+'\')">Disable</button>'
                         :'<button class="ghost" onclick="updateUser(\''+esc(u.id)+'\',\'active\',true)">Enable</button>')+'</td></tr>';
       }).join('')+'</table></div>';
   }).catch(fail);
 }
+function updateUserAccess(id){
+  var ids=checkedBiz('editBiz_'+id);
+  if(!ids.length){msg('Select at least one business.','err');loadUsers();return}
+  api('updateUser',{id:id,businessAccess:ids})
+    .then(function(){msg('Business access updated.');loadUsers()}).catch(fail);
+}
 function createUser(){
+  var role=$('uRole').value,ids=checkedBiz('uBiz');
+  if(role!=='admin'&&!ids.length){
+    msg('Tick at least one business this user can access.','err');return;
+  }
   api('createUser',{name:$('uName').value.trim(),mobile:$('uMobile').value.trim(),
-    password:$('uPass').value,role:$('uRole').value})
+    password:$('uPass').value,role:role,businessAccess:role==='admin'?[]:ids})
     .then(function(){msg('User created.');renderUsers()}).catch(fail);
 }
 function updateUser(id,key,val){
@@ -929,13 +1010,17 @@ function saveDropdowns(){
      at once instead of waiting one after another. */
   Promise.all([
     api('setupStatus',{}),
-    (S.token&&saved)?api('getSettings',{}).catch(function(){return null}):Promise.resolve(null)
+    (S.token&&saved)?api('me',{}).catch(function(){return null}):Promise.resolve(null)
   ]).then(function(res){
-    var st=res[0],s=res[1];
+    var st=res[0],me=res[1];
     S.settings=st.settings||S.settings;
     $('appTitle').textContent=S.settings.appName||'Community Center';
     if(!st.hasUsers){showAuth(true);return}
-    if(S.token&&saved&&s){S.settings=s;S.user=saved;enterApp()}
+    if(S.token&&me&&me.user){
+      S.settings=me.settings||S.settings;S.user=me.user;
+      localStorage.setItem('cc_user',JSON.stringify(me.user));
+      enterApp();
+    }
     else showAuth(false);
   }).catch(fail);
 })();
