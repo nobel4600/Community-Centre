@@ -32,7 +32,7 @@ button.danger{background:#fff;border:1px solid var(--red);color:var(--red);borde
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-size:12px;text-transform:uppercase}
 .scroll{overflow-x:auto}.msg{padding:11px 14px;border-radius:8px;margin:12px 0;display:none}.msg.err{display:block;background:#fdecea;color:var(--red)}.msg.ok{display:block;background:#e6f4ea;color:var(--green)}.msg.warn{display:block;background:#fff4d6;color:var(--amber)}
 .muted{color:var(--muted);font-size:13px}.in{color:var(--green);font-weight:bold}.out{color:var(--red);font-weight:bold}
-.login{max-width:420px;margin:40px auto}#loadBar{display:none;background:linear-gradient(90deg,#ff1a1a,#f7254d,#e91e7f,#f02a9b);color:#ffffff;font-weight:700;padding:8px 14px;border-radius:8px;margin:12px 0;font-size:14px;align-items:center;gap:10px}#loadBar.on{display:flex}.spinner{width:26px;height:26px;flex:none;border-radius:50%;background:#ffffff;position:relative;animation:spin .9s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.35)}.spinner i{position:absolute;width:6px;height:6px;border-radius:50%;background:#000000}.spinner i:nth-child(1){top:2px;left:10px}.spinner i:nth-child(2){top:10px;right:2px}.spinner i:nth-child(3){bottom:2px;left:10px}.spinner i:nth-child(4){top:10px;left:2px}@keyframes spin{to{transform:rotate(360deg)}}button[disabled]{opacity:.6}.hidden{display:none!important}h2{margin:4px 0 10px;font-size:19px}h3{margin:16px 0 6px}
+.login{max-width:420px;margin:40px auto}#loadBar{display:none;background:linear-gradient(90deg,#ff1a1a,#f7254d,#e91e7f,#f02a9b);color:#ffffff;font-weight:700;padding:8px 14px;border-radius:8px;margin:12px 0;font-size:14px;align-items:center;gap:10px}#loadBar.on{display:flex}.spinner{width:26px;height:26px;flex:none;border-radius:50%;background:#ffffff;position:relative;animation:spin .9s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.35)}.spinner i{position:absolute;width:6px;height:6px;border-radius:50%;background:#000000}.spinner i:nth-child(1){top:2px;left:10px}.spinner i:nth-child(2){top:10px;right:2px}.spinner i:nth-child(3){bottom:2px;left:10px}.spinner i:nth-child(4){top:10px;left:2px}.spinner i:nth-child(5){top:4px;right:4px}.spinner i:nth-child(6){bottom:4px;right:4px}.spinner i:nth-child(7){bottom:4px;left:4px}.spinner i:nth-child(8){top:4px;left:4px}@keyframes spin{to{transform:rotate(360deg)}}button[disabled]{opacity:.6}.hidden{display:none!important}h2{margin:4px 0 10px;font-size:19px}h3{margin:16px 0 6px}
 .badge{display:inline-block;background:#e8eef6;border-radius:12px;padding:2px 9px;font-size:12px}
 .folder{cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--text)}
 .folder:hover{border-color:var(--blue)}
@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 </header>
 <div class="wrap">
   <div id="msg" class="msg"></div>
-  <div id="queueBar" class="msg warn"></div><div id="loadBar"><div class="spinner"><i></i><i></i><i></i><i></i></div><div>Loading...</div></div>
+  <div id="queueBar" class="msg warn"></div><div id="loadBar"><div class="spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>Loading...</div></div>
   <section id="view-auth" class="lamp-room">
     <div class="lamp-stage">
       <div class="lamp-wrap" aria-hidden="false">
