@@ -80,11 +80,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .lamp-bulb{fill:#4a3a20;transition:fill .5s ease}
 .lamp-room.on .lamp-bulb{fill:var(--lamp-pale)}
 #lampString{position:absolute;left:201px;top:158px;width:34px;height:118px;background:transparent;border:0;cursor:grab;padding:0;z-index:5;touch-action:none;transform-origin:50% 0;transition:transform .45s cubic-bezier(.34,1.8,.5,1);-webkit-tap-highlight-color:transparent}
-#lampString.dragging{cursor:grabbing;transition:none}
+#lampString.dragging{cursor:grabbing;transition:transform .12s ease-out}
+#lampString.dragging .string{transition:none}
 #lampString .string{height:calc(76px + var(--pull,0px))!important}
 #lampString:focus-visible{outline:2px solid var(--lamp-pale);outline-offset:4px;border-radius:8px}
-#lampString .string{display:block;width:2px;height:76px;margin:0 auto;background:repeating-linear-gradient(to bottom,var(--lamp-mid) 0 4px,var(--lamp-deep) 4px 8px);transition:height .18s ease}
-#lampString:active .string{height:90px}
+#lampString .string{display:block;width:2px;height:76px;margin:0 auto;background:repeating-linear-gradient(to bottom,var(--lamp-mid) 0 4px,var(--lamp-deep) 4px 8px);transition:height .5s cubic-bezier(.34,1.6,.5,1)}
 #lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--lamp-pale),var(--lamp-dark));box-shadow:0 2px 6px rgba(0,0,0,.7)}
 .pull-hint{position:absolute;left:138px;top:292px;color:#e8e2d4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
 @keyframes hintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 @keyframes fireflyFloat{0%{opacity:0;transform:translate(0,0)}14%{opacity:.95}34%{opacity:.32;transform:translate(var(--fx,18px),calc(var(--fy,-22px)*.55))}54%{opacity:1}74%{opacity:.38;transform:translate(calc(var(--fx,18px)*-.72),var(--fy,-22px))}100%{opacity:0;transform:translate(0,-16px)}}
 .lamp-card{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.98);transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease,visibility 0s linear .65s}
 .lamp-room.on .lamp-card{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease,visibility 0s}
-@media(prefers-reduced-motion:reduce){.firefly{animation:none;opacity:.55}.lamp-room:not(.on) .firefly{opacity:.14}.pull-hint{animation:none}.lamp-card{transition:none}}
+@media(prefers-reduced-motion:reduce){.firefly{animation:none;opacity:.55}.lamp-room:not(.on) .firefly{opacity:.14}.pull-hint{animation:none}.lamp-card{transition:none}#lampString,#lampString .string{transition:none}}
 @media(max-width:760px){.lamp-room{padding:18px 14px 22px;justify-content:flex-start}.lamp-stage{gap:2px}.lamp-wrap{height:330px;transform:scale(.8);margin:-34px 0 -30px}.lamp-card{width:100%;max-width:400px;padding:24px 20px 18px}.lamp-colours{margin-top:22px}}
 @media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:6px;flex-direction:column}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
 @media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:24px}.wrap{padding:10px}}
@@ -611,7 +611,7 @@ function toggleLamp(){
   $('pullHint').textContent=on?'Pull again to turn off':'Pull';
   if(on){var f=(S.firstRun||S.authMode==='signup')?$('authName'):$('authMobile');if(f)setTimeout(function(){f.focus()},350)}
 }
-/* Pull-string drag only: drag knob any direction past threshold. Mouse click does nothing; keyboard Enter/Space kept as accessibility fallback. */
+/* Pull-string drag only: cord top stays fixed to the lamp, cord stretches downward (slight sway), spring back on release. Mouse click does nothing; keyboard Enter/Space kept as accessibility fallback. */
 (function(){
   var btn=$('lampString');if(!btn)return;
   var startX=0,startY=0,dragging=false,moved=0,suppressClick=false;
@@ -625,10 +625,12 @@ function toggleLamp(){
     if(!dragging)return;
     var dx=e.clientX-startX,dy=e.clientY-startY;
     var dist=Math.sqrt(dx*dx+dy*dy);moved=Math.max(moved,dist);
-    var lim=70,scale=dist>lim?lim/dist:1;
-    dx*=scale;dy*=scale;
-    btn.style.setProperty('--pull',Math.min(46,dist*.55)+'px');
-    btn.style.transform='translate('+dx+'px,'+Math.max(-18,dy)+'px) rotate('+(dx*.22)+'deg)';
+    /* Top of cord is fixed: only stretch length downward + slight sway
+       (rotation about transform-origin 50% 0 keeps it attached). */
+    var stretch=Math.min(68,Math.max(0,dy)+Math.min(18,Math.abs(dx)*.25));
+    var sway=Math.max(-7,Math.min(7,dx*.09));
+    btn.style.setProperty('--pull',stretch+'px');
+    btn.style.transform='rotate('+sway+'deg)';
     e.preventDefault();
   });
   function endDrag(e){
@@ -859,6 +861,76 @@ function showView(v){
 }
 function staffNote(){return S.user.role==='staff'?'<p class="muted">Staff can add entries and edit/delete only their own entries from today.</p>':''}
 function opts(list,val){return list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
+/* ---- Form draft autosave (this device only, localStorage) ----
+   Typing in an entry form saves a draft per form + business (+ record id
+   when editing, so a new-entry draft and an edit draft never overwrite
+   each other). Reopening the form restores it with a "Draft restored"
+   note. Drafts are cleared on successful save, on Cancel edit, or via
+   the note's Clear draft button. File inputs cannot be restored by the
+   browser, so document drafts keep folder/linked text only. */
+var _draftBindings={};
+var TX_DRAFT_FIELDS=['txType','txDate','txAmount','txDescSel','txDesc','txCatSel','txCat','txSubSel','txSub','txPartnerSel','txPartner','txQty','txFeature','txFeatures','txNotes'];
+function draftKey(form,biz,recordId){return 'cc_draft_'+form+'_'+(biz||'general')+'_'+(recordId||'new')}
+function draftRead(form,biz,recordId){
+  try{var d=JSON.parse(localStorage.getItem(draftKey(form,biz,recordId))||'null');
+    return d&&d.values?d.values:null}catch(e){return null}
+}
+function clearDraft(form,biz,recordId){
+  try{localStorage.removeItem(draftKey(form,biz,recordId))}catch(e){}
+}
+function txDraftAfter(v){
+  var subs=(S.dropdowns.subCategories||{})[$('txCat').value]||[];
+  $('txSubSel').innerHTML='<option value="">Select...</option>'+opts(subs)+'<option value="__other">Other (type below)</option>';
+  if(v&&v.txSubSel!=null)$('txSubSel').value=v.txSubSel;
+}
+function bindDraft(form,biz,fieldIds,recordId,noteId,afterRestore){
+  var key=draftKey(form,biz,recordId),token={},baseline={},els=[];
+  _draftBindings[form]=token; /* newest binding wins (tx edit reuses the DOM) */
+  fieldIds.forEach(function(id){var el=$(id);if(el){els.push(el);baseline[id]=el.value}});
+  var note=noteId?$(noteId):null;
+  function showNote(text){
+    if(!note||note._draftText===text)return;
+    note._draftText=text;note.innerHTML='';
+    if(!text){note.classList.add('hidden');return}
+    note.classList.remove('hidden');
+    note.appendChild(document.createTextNode(text+' '));
+    var b=document.createElement('button');
+    b.type='button';b.className='ghost';b.textContent='Clear draft';
+    b.onclick=function(){
+      clearDraft(form,biz,recordId);
+      els.forEach(function(el){el.value=baseline[el.id]});
+      if(afterRestore)afterRestore(baseline);
+      showNote('');
+    };
+    note.appendChild(b);
+  }
+  function values(){var v={};els.forEach(function(el){v[el.id]=el.value});return v}
+  function differs(v){
+    return els.some(function(el){
+      return String(v[el.id]==null?'':v[el.id])!==String(baseline[el.id]==null?'':baseline[el.id])});
+  }
+  function save(){
+    if(_draftBindings[form]!==token)return;
+    var v=values();
+    try{
+      if(differs(v)){
+        localStorage.setItem(key,JSON.stringify({at:Date.now(),values:v}));
+        showNote('Draft saved on this device.');
+      }else{localStorage.removeItem(key);showNote('')}
+    }catch(e){}
+  }
+  els.forEach(function(el){
+    el.addEventListener('input',save);el.addEventListener('change',save);
+  });
+  var draft=draftRead(form,biz,recordId);
+  if(draft&&differs(draft)){
+    els.forEach(function(el){if(draft[el.id]!=null)el.value=draft[el.id]});
+    if(afterRestore)afterRestore(draft);
+    try{localStorage.setItem(key,JSON.stringify({at:Date.now(),values:values()}))}catch(e){}
+    showNote('Draft restored.');
+  }else if(draft){clearDraft(form,biz,recordId)}
+}
+
 /* ---- Dashboard ---- */
 function loadDashboard(){
   var el=$('view-dashboard');
@@ -935,13 +1007,20 @@ function renderTx(){
   '<div><label>Feature</label><input id="txFeature"></div>'+
   '<div><label>Features</label><input id="txFeatures"></div></div>'+
   '<label>'+(fin?'Purpose / Notes':'Notes')+'</label><input id="txNotes">'+
+  '<p class="muted hidden" id="draftNoteTx"></p>'+
   '<button class="primary" id="txSave" onclick="saveTx()">Save entry</button> '+
-  '<button class="ghost hidden" id="txCancel" onclick="renderTx()">Cancel edit</button></div>'+
+  '<button class="ghost hidden" id="txCancel" onclick="cancelTx()">Cancel edit</button></div>'+
   '<div class="card"><div class="row"><div><label>Search</label><input id="txSearch" placeholder="Description, category, notes"></div>'+
   '<div><label>Month (yyyy-mm)</label><input id="txMonth" placeholder="2026-12"></div>'+
   '<div class="narrow"><button class="primary" onclick="loadTransactions()">Search</button></div></div>'+
   '<div id="txList" style="margin-top:12px">Loading...</div></div>';
-  S.editing.tx=null;loadTransactions();
+  S.editing.tx=null;
+  bindDraft('tx',S.biz,TX_DRAFT_FIELDS,null,'draftNoteTx',txDraftAfter);
+  loadTransactions();
+}
+function cancelTx(){
+  clearDraft('tx',S.biz,S.editing.tx?S.editing.tx.id:null);
+  renderTx();
 }
 function otherToggle(id){
   var sel=$(id+'Sel');if(sel&&sel.value&&sel.value!=='__other')$(id).value=sel.value;
@@ -977,6 +1056,7 @@ function editTx(id){
     $('txQty').value=r['Quantity']==null?'':r['Quantity'];$('txFeature').value=r['Feature']||'';
     $('txFeatures').value=r['Features']||'';$('txNotes').value=r['Notes']||'';
     $('txSave').textContent='Save changes';$('txCancel').classList.remove('hidden');
+    bindDraft('tx',S.biz,TX_DRAFT_FIELDS,r.id,'draftNoteTx',txDraftAfter);
     window.scrollTo(0,0);
   },50);
 }
@@ -992,19 +1072,19 @@ function saveTx(){
     quantity:$('txQty').value,feature:$('txFeature').value.trim(),
     features:$('txFeatures').value.trim(),notes:$('txNotes').value.trim()};
   if(!navigator.onLine&&!ed){
-    var q=queue();q.push(p);setQueue(q);msg('No internet - entry saved on this device and will send automatically.','warn');renderTx();return;
+    var q=queue();q.push(p);setQueue(q);clearDraft('tx',S.biz,ed?ed.id:null);msg('No internet - entry saved on this device and will send automatically.','warn');renderTx();return;
   }
   api('upsertTransaction',p).then(function(r){
     if(r.conflict){msg('Someone else changed this entry. List reloaded - please check and edit again.','warn');loadTransactions();return}
-    msg('Entry saved.');renderTx();
+    clearDraft('tx',S.biz,ed?ed.id:null);msg('Entry saved.');renderTx();
   }).catch(function(e){
-    if(e.network&&!ed){var q=queue();q.push(p);setQueue(q);msg('Could not reach server - entry waiting on this device.','warn');renderTx()}
+    if(e.network&&!ed){var q=queue();q.push(p);setQueue(q);clearDraft('tx',S.biz,null);msg('Could not reach server - entry waiting on this device.','warn');renderTx()}
     else fail(e);
   });
 }
 function delTx(id){
   if(!confirm('Delete this entry?'))return;
-  api('deleteTransaction',{id:id}).then(function(){msg('Deleted.');loadTransactions()}).catch(fail);
+  api('deleteTransaction',{id:id}).then(function(){clearDraft('tx',S.biz,id);msg('Deleted.');loadTransactions()}).catch(fail);
 }
 /* ---- Generic entities: bookings/materials/loans/investments ---- */
 var ENT={
@@ -1032,12 +1112,18 @@ function renderEntity(key){
     '<div class="row">'+c.fields.map(function(f){
       var v=ed?ed[f[0]]:(f[2]==='date'?today():'');
       return fieldHtml(key,f,v)}).join('')+'</div>'+
+    '<p class="muted hidden" id="draftNote-'+key+'"></p>'+
     '<button class="primary" onclick="saveEntity(\''+key+'\')">'+(ed?'Save changes':'Add')+'</button> '+
-    (ed?'<button class="ghost" onclick="S.editing.'+key+'=null;renderEntity(\''+key+'\')">Cancel edit</button>':'')+
+    (ed?'<button class="ghost" onclick="cancelEntity(\''+key+'\')">Cancel edit</button>':'')+
     '</div><div class="card"><div class="row"><div><label>Search</label><input id="'+key+'Search"></div>'+
     '<div class="narrow"><button class="primary" onclick="loadEntity(\''+key+'\')">Search</button></div></div>'+
     '<div id="'+key+'List" style="margin-top:12px">Loading...</div></div>';
+  bindDraft(key,S.biz,c.fields.map(function(f){return key+'_'+f[0]}),ed?ed.id:null,'draftNote-'+key);
   loadEntity(key);
+}
+function cancelEntity(key){
+  clearDraft(key,S.biz,S.editing[key]?S.editing[key].id:null);
+  S.editing[key]=null;renderEntity(key);
 }
 function loadEntity(key){
   var c=ENT[key],p={limit:200,businessId:S.biz};
@@ -1064,12 +1150,13 @@ function saveEntity(key){
   api(c.upsert,p).then(function(r){
     if(r.conflict){msg('Someone else changed this record. Reloaded - please check.','warn')}
     else msg('Saved.');
+    clearDraft(key,S.biz,ed?ed.id:null);
     S.editing[key]=null;renderEntity(key);
   }).catch(fail);
 }
 function delEntity(key,id){
   if(!confirm('Delete this record?'))return;
-  api(ENT[key].del,{id:id}).then(function(){msg('Deleted.');loadEntity(key)}).catch(fail);
+  api(ENT[key].del,{id:id}).then(function(){clearDraft(key,S.biz,id);msg('Deleted.');loadEntity(key)}).catch(fail);
 }
 
 
@@ -1083,8 +1170,9 @@ function renderDoctors(){
     '<p class="muted">Doctor list collected by marketing: name, phone, bKash, district / upazila / union / pourashava and chamber. Search by name, phone or area.</p>'+
     '<h3>'+(ed?'Edit doctor':'Add doctor')+'</h3>'+
     '<div class="row">'+DOC_FIELDS.map(function(f){return fieldHtml('doc',f,ed?ed[f[0]]:'')}).join('')+'</div>'+
+    '<p class="muted hidden" id="draftNoteDoctors"></p>'+
     '<button class="primary" onclick="saveDoctor()">'+(ed?'Save changes':'Add doctor')+'</button> '+
-    (ed?'<button class="ghost" onclick="S.editing.doctors=null;renderDoctors()">Cancel edit</button>':'')+
+    (ed?'<button class="ghost" onclick="cancelDoctor()">Cancel edit</button>':'')+
     '</div><div class="card"><div class="row">'+
     '<div><label>Search (name, phone, address, area)</label><input id="docSearch" oninput="renderDoctorTable()"></div>'+
     '<div><label>District</label><select id="docDistrict" onchange="renderDoctorTable()"><option value="">All districts</option></select></div>'+
@@ -1093,7 +1181,12 @@ function renderDoctors(){
     '<div><label>Pourashava</label><select id="docPourashava" onchange="renderDoctorTable()"><option value="">All pourashavas</option></select></div>'+
     '<div class="narrow"><button class="ghost" onclick="exportDoctorsCsv()">Export CSV</button></div></div>'+
     '<div id="doctorList" style="margin-top:12px">Loading...</div></div>';
+  bindDraft('doctors','marketing',DOC_FIELDS.map(function(f){return 'doc_'+f[0]}),ed?ed.id:null,'draftNoteDoctors');
   loadDoctors();
+}
+function cancelDoctor(){
+  clearDraft('doctors','marketing',S.editing.doctors?S.editing.doctors.id:null);
+  S.editing.doctors=null;renderDoctors();
 }
 function loadDoctors(){
   api('listDoctors',{limit:500}).then(function(r){
@@ -1157,12 +1250,13 @@ function saveDoctor(){
   api('saveDoctor',p).then(function(r){
     if(r.conflict)msg('Someone else changed this doctor. Reloaded - please check.','warn');
     else msg('Doctor saved.');
+    clearDraft('doctors','marketing',ed?ed.id:null);
     S.editing.doctors=null;renderDoctors();
   }).catch(fail);
 }
 function delDoctor(id){
   if(!confirm('Delete this doctor?'))return;
-  api('deleteDoctor',{id:id}).then(function(){msg('Deleted.');loadDoctors()}).catch(fail);
+  api('deleteDoctor',{id:id}).then(function(){clearDraft('doctors','marketing',id);msg('Deleted.');loadDoctors()}).catch(fail);
 }
 function exportDoctorsCsv(){
   var head=['Name','Phone','bKash','District','Upazila','Union','Pourashava','Address','Chamber','Speciality','Notes'];
@@ -1187,13 +1281,19 @@ function renderPatients(){
     '<div class="row">'+PAT_FIELDS.map(function(f){
       var v=ed?ed[f[0]]:(f[0]==='admissionDate'?today():'');
       return fieldHtml('pat',f,v)}).join('')+'</div>'+
+    '<p class="muted hidden" id="draftNotePatients"></p>'+
     '<button class="primary" onclick="savePatient()">'+(ed?'Save changes':'Admit patient')+'</button> '+
-    (ed?'<button class="ghost" onclick="S.editing.patients=null;renderPatients()">Cancel edit</button>':'')+
+    (ed?'<button class="ghost" onclick="cancelPatient()">Cancel edit</button>':'')+
     '</div><div class="card"><div class="row">'+
     '<div><label>Search (name, phone, bed, doctor, problem)</label><input id="patSearch" oninput="renderPatientTable()"></div>'+
     '<div><label>Status</label><select id="patStatus" onchange="renderPatientTable()"><option value="">All</option><option>Admitted</option><option>Discharged</option></select></div>'+
     '</div><div id="patList" style="margin-top:12px">Loading...</div></div>';
+  bindDraft('patients','clinic',PAT_FIELDS.map(function(f){return 'pat_'+f[0]}),ed?ed.id:null,'draftNotePatients');
   loadPatients();
+}
+function cancelPatient(){
+  clearDraft('patients','clinic',S.editing.patients?S.editing.patients.id:null);
+  S.editing.patients=null;renderPatients();
 }
 function loadPatients(){
   api('listPatients',{limit:500}).then(function(r){
@@ -1247,6 +1347,7 @@ function savePatient(){
   api('savePatient',p).then(function(r){
     if(r.conflict)msg('Someone else changed this patient. Reloaded - please check.','warn');
     else msg('Patient saved.');
+    clearDraft('patients','clinic',ed?ed.id:null);
     S.editing.patients=null;renderPatients();
   }).catch(fail);
 }
@@ -1258,12 +1359,13 @@ function dischargePatient(id){
   api('savePatient',p).then(function(r){
     if(r.conflict)msg('Someone else changed this patient. Reloaded - please check.','warn');
     else msg('Patient discharged.');
+    clearDraft('patients','clinic',id);
     loadPatients();
   }).catch(fail);
 }
 function delPatient(id){
   if(!confirm('Delete this patient record?'))return;
-  api('deletePatient',{id:id}).then(function(){msg('Deleted.');loadPatients()}).catch(fail);
+  api('deletePatient',{id:id}).then(function(){clearDraft('patients','clinic',id);msg('Deleted.');loadPatients()}).catch(fail);
 }
 
 /* ---- Land File (separate section, independent of business switcher) ---- */
@@ -1278,8 +1380,9 @@ function renderLand(){
     staffNote()+'<div id="landSummary">Loading...</div></div>'+
     '<div class="card"><h3>'+(ed?'Edit land record':'Add land record')+'</h3>'+
     '<div class="row">'+fields.map(function(f){return fieldHtml('land',f,ed?ed[f[0]]:'')}).join('')+'</div>'+
+    '<p class="muted hidden" id="draftNoteLand"></p>'+
     '<button class="primary" onclick="saveLand()">'+(ed?'Save changes':'Add land record')+'</button> '+
-    (ed?'<button class="ghost" onclick="S.editing.land=null;renderLand()">Cancel edit</button>':'')+
+    (ed?'<button class="ghost" onclick="cancelLand()">Cancel edit</button>':'')+
     '</div><div class="card"><div class="row">'+
     '<div><label>Search (dag, mouza, owner, deed)</label><input id="landSearch" oninput="renderLandTable()"></div>'+
     '<div><label>Status</label><select id="landStatusFilter" onchange="renderLandTable()"><option value="">All status</option>'+opts(LAND_STATUS,'')+'</select></div>'+
@@ -1291,7 +1394,12 @@ function renderLand(){
     '<div class="narrow"><button class="primary" onclick="uploadLandDoc()">Upload document</button></div></div>'+
     '<input id="landRowDocFile" type="file" class="hidden" onchange="landRowDocChosen(this)">'+
     '<div id="landDocList" style="margin-top:12px">Loading...</div></div>';
+  bindDraft('land','land-property',fields.map(function(f){return 'land_'+f[0]}),ed?ed.id:null,'draftNoteLand');
   loadLand();loadLandDocs();
+}
+function cancelLand(){
+  clearDraft('land','land-property',S.editing.land?S.editing.land.id:null);
+  S.editing.land=null;renderLand();
 }
 function loadLand(){
   api('listLand',{businessId:'land-property',limit:500}).then(function(r){
@@ -1359,12 +1467,13 @@ function saveLand(){
     status:$('land_status').value,notes:$('land_notes').value.trim()};
   api('upsertLand',p).then(function(r){
     if(r.conflict)msg('Someone else changed this record. Reloaded.','warn');else msg('Land record saved.');
+    clearDraft('land','land-property',ed?ed.id:null);
     S.editing.land=null;renderLand();
   }).catch(fail);
 }
 function delLand(id){
   if(!confirm('Delete this land record?'))return;
-  api('deleteLand',{id:id}).then(function(){msg('Deleted.');loadLand()}).catch(fail);
+  api('deleteLand',{id:id}).then(function(){clearDraft('land','land-property',id);msg('Deleted.');loadLand()}).catch(fail);
 }
 function loadLandDocs(){
   api('listDocuments',{limit:500,businessId:'land-property'}).then(function(r){
@@ -1414,21 +1523,28 @@ function renderDocs(){
     '<div class="row"><div><label>File</label><input id="docFile" type="file"></div>'+
     '<div><label>Folder</label><select id="docFolder"><option>Documents</option></select></div>'+
     '<div><label>Linked to (optional, e.g. Land dag 528)</label><input id="docLinked"></div></div>'+
+    '<p class="muted hidden" id="draftNoteDocuments"></p>'+
     '<button class="primary" onclick="uploadDoc()">Upload</button>'+
-    (canFolder?'<h3>New folder</h3><div class="row"><div><input id="newFolder" placeholder="Folder name"></div><div class="narrow"><button class="ghost" onclick="makeFolder()">Create folder</button></div></div>':'')+
+    (canFolder?'<h3>New folder</h3><p class="muted hidden" id="draftNoteDocFolder"></p><div class="row"><div><input id="newFolder" placeholder="Folder name"></div><div class="narrow"><button class="ghost" onclick="makeFolder()">Create folder</button></div></div>':'')+
     '</div><div class="card"><div id="docList">Loading...</div></div>';
+  bindDraft('documents',S.biz,['docFolder','docLinked'],null,'draftNoteDocuments');
+  if($('newFolder'))bindDraft('docfolder',S.biz,['newFolder'],null,'draftNoteDocFolder');
   loadFolders();loadDocs();
 }
 function loadFolders(){
   api('listFolders',{}).then(function(r){
     var folders=r.folders||[];if(folders.indexOf('Documents')<0)folders.unshift('Documents');
     S.cache.folders=folders;
-    if($('docFolder'))$('docFolder').innerHTML=opts(folders,'Documents');
+    if($('docFolder')){
+      $('docFolder').innerHTML=opts(folders,'Documents');
+      var dv=draftRead('documents',S.biz,null);
+      if(dv&&dv.docFolder&&folders.indexOf(dv.docFolder)>=0)$('docFolder').value=dv.docFolder;
+    }
   }).catch(function(){});
 }
 function makeFolder(){
   var name=$('newFolder').value.trim();if(!name)return;
-  api('createFolder',{folderName:name,businessId:S.biz}).then(function(){msg('Folder created.');renderDocs()}).catch(fail);
+  api('createFolder',{folderName:name,businessId:S.biz}).then(function(){clearDraft('docfolder',S.biz,null);msg('Folder created.');renderDocs()}).catch(fail);
 }
 function uploadDoc(){
   var input=$('docFile');if(!input.files.length){msg('Choose a file first.','err');return}
@@ -1441,7 +1557,7 @@ function uploadDoc(){
     api('uploadDocument',{id:uuid(),fileName:file.name,mimeType:file.type,
       base64:base64,folderName:$('docFolder').value,businessId:S.biz,
       linkedType:$('docLinked').value.trim()?'note':'',linkedId:$('docLinked').value.trim()})
-      .then(function(){msg('Uploaded.');renderDocs()}).catch(fail);
+      .then(function(){clearDraft('documents',S.biz,null);msg('Uploaded.');renderDocs()}).catch(fail);
   };
   reader.readAsDataURL(file);
 }
