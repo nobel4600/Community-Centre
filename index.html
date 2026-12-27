@@ -44,42 +44,64 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .checks input{width:auto;padding:0}
 
 /* Lamp login — Animated Login Lamp reference: near-black room, golden lamp, dark card */
+.lamp-room{--lamp:#ff9f1a;--lamp-rgb:255,159,26;--lamp-light:#ffe1a0;--lamp-pale:#ffe3a3;--lamp-mid:#f5b83d;--lamp-dark:#c97e10;--lamp-deep:#8a5a10;--lamp-btn1:#ffb03a;--lamp-btn2:#ff7a00}
+.lamp-room[data-lamp="red"]{--lamp:#ff3b30;--lamp-rgb:255,59,48;--lamp-light:#ffc4c0;--lamp-pale:#ffd9d6;--lamp-mid:#ff5a4e;--lamp-dark:#c62828;--lamp-deep:#8e1414;--lamp-btn1:#ff6b5e;--lamp-btn2:#d81f26}
+.lamp-room[data-lamp="pink"]{--lamp:#ff4fa3;--lamp-rgb:255,79,163;--lamp-light:#ffd1e8;--lamp-pale:#ffe0f0;--lamp-mid:#ff77bb;--lamp-dark:#d63384;--lamp-deep:#9c1c5c;--lamp-btn1:#ff77bb;--lamp-btn2:#ec2c8c}
+.lamp-room[data-lamp="purple"]{--lamp:#9b5cff;--lamp-rgb:155,92,255;--lamp-light:#e3d4ff;--lamp-pale:#eee5ff;--lamp-mid:#b07dff;--lamp-dark:#7c3aed;--lamp-deep:#5520b8;--lamp-btn1:#b07dff;--lamp-btn2:#7c3aed}
+.lamp-room[data-lamp="blue"]{--lamp:#2f7cf6;--lamp-rgb:47,124,246;--lamp-light:#cfe4ff;--lamp-pale:#e0eeff;--lamp-mid:#5ea2ff;--lamp-dark:#1d6fe0;--lamp-deep:#124a96;--lamp-btn1:#5ea2ff;--lamp-btn2:#1d6fe0}
+.lamp-room[data-lamp="cyan"]{--lamp:#00c2d8;--lamp-rgb:0,194,216;--lamp-light:#c2f5fb;--lamp-pale:#dcfaff;--lamp-mid:#33d6ea;--lamp-dark:#009db3;--lamp-deep:#006b7a;--lamp-btn1:#33d6ea;--lamp-btn2:#0090a6}
+.lamp-room[data-lamp="green"]{--lamp:#22c55e;--lamp-rgb:34,197,94;--lamp-light:#c8f7d6;--lamp-pale:#dcfce7;--lamp-mid:#4ade80;--lamp-dark:#16a34a;--lamp-deep:#0f6b32;--lamp-btn1:#4ade80;--lamp-btn2:#16a34a}
+.lamp-stop-light{stop-color:var(--lamp-light)}.lamp-stop-mid{stop-color:var(--lamp-mid)}.lamp-stop-dark{stop-color:var(--lamp-dark)}.lamp-stop-deep{stop-color:var(--lamp-deep)}
+.lamp-shade{stroke:var(--lamp-deep)}.lamp-stem{stroke:var(--lamp-deep)}.lamp-rim{fill:var(--lamp-pale)}.lamp-arm{stroke:var(--lamp-dark)}
+.lamp-colours{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.lamp-colours .lc-label{color:#c9ccd4;font-size:13px;font-weight:700;letter-spacing:.4px;margin-right:2px}
+.lamp-colour{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.lamp-colour:hover{transform:scale(1.14)}
+.lamp-colour:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+.lamp-colour[aria-pressed="true"]{border-color:#ffffff;transform:scale(1.18);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 0 16px currentColor}
+.lamp-colour[data-colour="amber"]{background:radial-gradient(circle at 35% 30%,#ffe1a0,#ff9f1a 70%);color:#ff9f1a}
+.lamp-colour[data-colour="red"]{background:radial-gradient(circle at 35% 30%,#ffc4c0,#ff3b30 70%);color:#ff3b30}
+.lamp-colour[data-colour="pink"]{background:radial-gradient(circle at 35% 30%,#ffd1e8,#ff4fa3 70%);color:#ff4fa3}
+.lamp-colour[data-colour="purple"]{background:radial-gradient(circle at 35% 30%,#e3d4ff,#9b5cff 70%);color:#9b5cff}
+.lamp-colour[data-colour="blue"]{background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f7cf6 70%);color:#2f7cf6}
+.lamp-colour[data-colour="cyan"]{background:radial-gradient(circle at 35% 30%,#c2f5fb,#00c2d8 70%);color:#00c2d8}
+.lamp-colour[data-colour="green"]{background:radial-gradient(circle at 35% 30%,#c8f7d6,#22c55e 70%);color:#22c55e}
 .lamp-room{background:radial-gradient(ellipse at 28% 18%,#1a1a1e 0,#0d0d10 48%,#050506 100%);border:1px solid #1f1f24;border-radius:14px;margin:14px 0;padding:38px 26px;min-height:560px;overflow:hidden;position:relative;color:#f2f2f4}
 .lamp-room:before{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));pointer-events:none}
 .lamp-stage{display:flex;align-items:center;justify-content:center;gap:52px;flex-wrap:wrap;position:relative;z-index:2}
 .lamp-wrap{position:relative;width:300px;height:430px;flex:0 1 300px}
-.lamp-beam{position:absolute;left:96px;top:132px;width:380px;height:310px;background:linear-gradient(to bottom,rgba(255,183,71,.60),rgba(255,159,26,.20) 62%,transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
+.lamp-beam{position:absolute;left:96px;top:132px;width:380px;height:310px;background:linear-gradient(to bottom,rgba(var(--lamp-rgb),.60),rgba(var(--lamp-rgb),.20) 62%,transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
 .lamp-room.on .lamp-beam{opacity:1}
-.lamp-glow{position:absolute;left:62px;top:44px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,130,.95),rgba(255,159,26,.38) 52%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.lamp-glow{position:absolute;left:62px;top:44px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(var(--lamp-rgb),.95),rgba(var(--lamp-rgb),.38) 52%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
 .lamp-room.on .lamp-glow{opacity:1}
 .lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px;filter:brightness(.72) saturate(.85);transition:filter .6s ease}
-.lamp-room.on .lamp-svg{filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 22px rgba(255,159,26,.45))}
+.lamp-room.on .lamp-svg{filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 22px rgba(var(--lamp-rgb),.45))}
 .lamp-bulb{fill:#4a3a20;transition:fill .5s ease}
-.lamp-room.on .lamp-bulb{fill:#ffe3a3}
+.lamp-room.on .lamp-bulb{fill:var(--lamp-pale)}
 #lampString{position:absolute;left:196px;top:118px;width:34px;height:150px;background:transparent;border:0;cursor:pointer;padding:0;z-index:5}
-#lampString:focus-visible{outline:2px solid #ffcf7d;outline-offset:4px;border-radius:8px}
-#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,#d8b36a 0 4px,#8a6a2f 4px 8px);transition:height .18s ease}
+#lampString:focus-visible{outline:2px solid var(--lamp-pale);outline-offset:4px;border-radius:8px}
+#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,var(--lamp-mid) 0 4px,var(--lamp-deep) 4px 8px);transition:height .18s ease}
 #lampString:active .string{height:118px}
-#lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b8,#c98a1e);box-shadow:0 2px 6px rgba(0,0,0,.7)}
+#lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--lamp-pale),var(--lamp-dark));box-shadow:0 2px 6px rgba(0,0,0,.7)}
 .pull-hint{position:absolute;left:150px;top:282px;color:#e8e2d4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
 @keyframes hintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .lamp-room.on .pull-hint{opacity:.45;animation:none}
-.dust{position:absolute;border-radius:50%;background:rgba(255,220,160,.75);opacity:0;pointer-events:none}
+.dust{position:absolute;border-radius:50%;background:rgba(var(--lamp-rgb),.75);opacity:0;pointer-events:none}
 .lamp-room.on .dust{animation:dustFloat 5s ease-in-out infinite}
 @keyframes dustFloat{0%{opacity:0;transform:translateY(8px)}35%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
-.lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border:1px solid #2a2d36;border-radius:18px;padding:30px 28px 22px;width:390px;max-width:100%;color:#f2f2f4;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 60px rgba(255,159,26,0);opacity:.06;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease;position:relative}
-.lamp-room.on .lamp-card{opacity:1;transform:none;pointer-events:auto;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 72px rgba(255,159,26,.28)}
+.lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border:1px solid #2a2d36;border-radius:18px;padding:30px 28px 22px;width:390px;max-width:100%;color:#f2f2f4;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 60px rgba(var(--lamp-rgb),0);opacity:.06;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease;position:relative}
+.lamp-room.on .lamp-card{opacity:1;transform:none;pointer-events:auto;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 72px rgba(var(--lamp-rgb),.28)}
 .win-dots{position:absolute;top:16px;right:18px;display:flex;gap:7px}
 .win-dots i{width:11px;height:11px;border-radius:50%;display:block}
 .win-dots .d-r{background:#ff5f57}.win-dots .d-y{background:#febc2e}.win-dots .d-g{background:#28c840}.win-dots .d-b{background:#2f7cf6}
 .lamp-card .welcome{font-size:30px;font-weight:800;color:#ffffff;margin:0 0 2px;letter-spacing:.2px}
-.lamp-card h2{color:#f5b83d;font-size:16px;font-weight:600;margin:0 0 10px}
+.lamp-card h2{color:var(--lamp-mid);font-size:16px;font-weight:600;margin:0 0 10px}
 .lamp-card label{color:#c9ccd4}
 .lamp-card input{border:1px solid #33363f;background:#0e0f13;color:#f5f5f7;border-radius:10px}
 .lamp-card input::placeholder{color:#6f7480}
-.lamp-card input:focus{outline:2px solid #ff9f1a;border-color:#ff9f1a}
+.lamp-card input:focus{outline:2px solid var(--lamp);border-color:var(--lamp)}
 .lamp-card .muted{color:#9aa0ab}
-.lamp-card button.primary{width:100%;background:linear-gradient(180deg,#ffb03a,#ff7a00);border:0;color:#ffffff;font-weight:800;font-size:16px;padding:14px;border-radius:10px;box-shadow:0 8px 22px rgba(255,122,0,.35)}
+.lamp-card button.primary{width:100%;background:linear-gradient(180deg,var(--lamp-btn1),var(--lamp-btn2));border:0;color:#ffffff;font-weight:800;font-size:16px;padding:14px;border-radius:10px;box-shadow:0 8px 22px rgba(var(--lamp-rgb),.35)}
 .lamp-card button.primary:hover{filter:brightness(1.07)}
 .lamp-success{display:none;text-align:center;padding:26px 6px}
 .lamp-success .tick{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#1e7d46;color:#fff;font-size:42px;line-height:74px;animation:tickPop .45s ease}
@@ -138,7 +160,7 @@ body.dark a{color:#8ec5ff}
 body.dark .lamp-theme{background:rgba(21,31,46,.94);color:#e8eef6;border-color:#3a4f6b}
 body.dark .lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border-color:#2a2d36;color:#f2f2f4}
 body.dark .lamp-card .welcome{color:#ffffff}
-body.dark .lamp-card h2{color:#f5b83d}
+body.dark .lamp-card h2{color:var(--lamp-mid)}
 body.dark .lamp-card label{color:#c9ccd4}
 body.dark .lamp-card input{border-color:#33363f;background:#0e0f13;color:#f5f5f7}
 body.dark .lamp-card .muted{color:#9aa0ab}
@@ -309,20 +331,20 @@ body.logged-in header{display:none}
         <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Golden desk lamp">
           <defs>
             <linearGradient id="goldShade" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ffe1a0"/><stop offset=".45" stop-color="#f5b83d"/><stop offset="1" stop-color="#c97e10"/>
+              <stop class="lamp-stop-light" offset="0"/><stop class="lamp-stop-mid" offset=".45"/><stop class="lamp-stop-dark" offset="1"/>
             </linearGradient>
             <linearGradient id="goldStem" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#8a5a10"/><stop offset=".5" stop-color="#e8a93c"/><stop offset="1" stop-color="#7a4d0c"/>
+              <stop class="lamp-stop-deep" offset="0"/><stop class="lamp-stop-mid" offset=".5"/><stop class="lamp-stop-deep" offset="1"/>
             </linearGradient>
           </defs>
           <ellipse cx="150" cy="404" rx="96" ry="14" fill="#000000"/>
-          <path d="M74 404 L94 370 L206 370 L226 404 Z" fill="url(#goldStem)" stroke="#5e3d08"/>
-          <rect x="142" y="196" width="16" height="180" rx="7" fill="url(#goldStem)" stroke="#5e3d08"/>
-          <path d="M150 212 L150 150" stroke="#c98a1e" stroke-width="15" stroke-linecap="round"/>
-          <path d="M84 150 L116 54 L184 54 L216 150 Z" fill="url(#goldShade)" stroke="#8a5a10" stroke-width="2"/>
-          <ellipse cx="150" cy="150" rx="66" ry="11" fill="#ffcf7d"/>
+          <path d="M74 404 L94 370 L206 370 L226 404 Z" class="lamp-stem" fill="url(#goldStem)"/>
+          <rect x="142" y="196" width="16" height="180" rx="7" class="lamp-stem" fill="url(#goldStem)"/>
+          <path class="lamp-arm" d="M150 212 L150 150" stroke-width="15" stroke-linecap="round"/>
+          <path class="lamp-shade" d="M84 150 L116 54 L184 54 L216 150 Z" fill="url(#goldShade)" stroke-width="2"/>
+          <ellipse class="lamp-rim" cx="150" cy="150" rx="66" ry="11"/>
           <circle class="lamp-bulb" cx="150" cy="152" r="17"/>
-          <rect x="130" y="40" width="40" height="17" rx="7" fill="url(#goldStem)" stroke="#5e3d08"/>
+          <rect x="130" y="40" width="40" height="17" rx="7" class="lamp-stem" fill="url(#goldStem)"/>
         </svg>
         <span class="dust" style="left:150px;top:210px;width:5px;height:5px"></span>
         <span class="dust" style="left:205px;top:260px;width:4px;height:4px;animation-delay:1.2s"></span>
@@ -345,6 +367,16 @@ body.logged-in header{display:none}
         </div>
         <div class="lamp-success" id="authSuccess"><div class="tick">&#10003;</div><b>Login Successful</b></div>
       </div>
+    </div>
+    <div class="lamp-colours" role="group" aria-label="Lamp colour">
+      <span class="lc-label">Lamp colour</span>
+      <button type="button" class="lamp-colour" data-colour="amber" aria-pressed="true" aria-label="Amber lamp" title="Amber" onclick="setLampColour('amber')"></button>
+      <button type="button" class="lamp-colour" data-colour="red" aria-pressed="false" aria-label="Red lamp" title="Red" onclick="setLampColour('red')"></button>
+      <button type="button" class="lamp-colour" data-colour="pink" aria-pressed="false" aria-label="Pink lamp" title="Pink" onclick="setLampColour('pink')"></button>
+      <button type="button" class="lamp-colour" data-colour="purple" aria-pressed="false" aria-label="Purple lamp" title="Purple" onclick="setLampColour('purple')"></button>
+      <button type="button" class="lamp-colour" data-colour="blue" aria-pressed="false" aria-label="Blue lamp" title="Blue" onclick="setLampColour('blue')"></button>
+      <button type="button" class="lamp-colour" data-colour="cyan" aria-pressed="false" aria-label="Cyan lamp" title="Cyan" onclick="setLampColour('cyan')"></button>
+      <button type="button" class="lamp-colour" data-colour="green" aria-pressed="false" aria-label="Green lamp" title="Green" onclick="setLampColour('green')"></button>
     </div>
     <noscript><style>.lamp-card{opacity:1!important;transform:none!important;pointer-events:auto!important}</style></noscript>
   </section>
@@ -392,6 +424,15 @@ function applyTheme(theme){var dark=theme==='dark';document.body.classList.toggl
 function applyUserTheme(user){if(user)applyTheme(user.theme==='dark'?'dark':'light')}
 function toggleTheme(){var theme=applyTheme(document.body.classList.contains('dark')?'light':'dark');if(S.token&&S.user){S.user.theme=theme;try{localStorage.setItem('cc_user',JSON.stringify(S.user))}catch(e){}api('saveTheme',{theme:theme}).catch(function(){})}}
 syncThemeButtons();
+var LAMP_COLOURS=['amber','red','pink','purple','blue','cyan','green'];
+function setLampColour(colour){
+  if(LAMP_COLOURS.indexOf(colour)<0)colour='amber';
+  var room=$('view-auth');if(room)room.setAttribute('data-lamp',colour);
+  document.querySelectorAll('.lamp-colour').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-colour')===colour?'true':'false')});
+  try{localStorage.setItem('cc_lamp_colour',colour)}catch(e){}
+  return colour;
+}
+try{setLampColour(localStorage.getItem('cc_lamp_colour')||'amber')}catch(e){setLampColour('amber')}
 /* Static-hosting transport: same backend, called over fetch so the page opens on any phone/browser.
    text/plain avoids a CORS preflight; Apps Script doPost parses the
    JSON body {action,token,payload} and replies {ok,data} or
