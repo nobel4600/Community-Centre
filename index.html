@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .lamp-colour[data-colour="cyan"]{background:radial-gradient(circle at 35% 30%,#c2f5fb,#00c2d8 70%);color:#00c2d8}
 .lamp-colour[data-colour="green"]{background:radial-gradient(circle at 35% 30%,#c8f7d6,#22c55e 70%);color:#22c55e}
 .lamp-room{background:radial-gradient(ellipse at 30% 22%,#1a1a1e 0,#0d0d10 48%,#050506 100%);transition:background .8s ease;border:1px solid #1f1f24;border-radius:14px;margin:14px 0;padding:38px 26px;min-height:560px;overflow:hidden;position:relative;color:#f2f2f4}
-.lamp-room.on{background:radial-gradient(ellipse at 32% 24%,rgba(var(--lamp-rgb),.30) 0,rgba(var(--lamp-rgb),.12) 42%,#070708 78%)}
+.lamp-room.on{background:radial-gradient(ellipse at 32% 24%,rgba(var(--lamp-rgb),.30) 0,rgba(var(--lamp-rgb),.12) 42%,rgba(7,7,8,0) 78%),#070708}
 .lamp-room:before{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));pointer-events:none}
 .lamp-stage{display:flex;align-items:center;justify-content:center;gap:52px;flex-wrap:wrap;position:relative;z-index:2}
 .lamp-wrap{position:relative;width:300px;height:430px;flex:0 1 300px}
@@ -110,7 +110,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 @keyframes tickPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 /* Reference-frame login: full dark tinted room, lamp left, card right */
 .lamp-room{position:fixed;inset:0;z-index:900;margin:0;border:0;border-radius:0;padding:34px 30px 26px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse 90% 80% at 30% 42%,#232327 0,#141416 46%,#070708 100%)}
-.lamp-room.on{background:radial-gradient(ellipse 75% 85% at 29% 44%,rgba(var(--lamp-rgb),.42) 0,rgba(var(--lamp-rgb),.20) 38%,rgba(var(--lamp-rgb),.07) 62%,#060607 88%)}
+.lamp-room.on{background:radial-gradient(ellipse 75% 85% at 29% 44%,rgba(var(--lamp-rgb),.34) 0,rgba(var(--lamp-rgb),.16) 38%,rgba(var(--lamp-rgb),.05) 62%,rgba(6,6,7,0) 88%),#060607}
 .lamp-room:before{height:150px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
 .lamp-stage{gap:64px;width:100%;max-width:980px;margin:0 auto}
 .lamp-wrap{flex:0 1 300px}
@@ -373,7 +373,7 @@ body.logged-in header{display:none}
 <div class="wrap">
   <div id="msg" class="msg"></div>
   <div id="queueBar" class="msg warn"></div><div id="loadBar"><div class="spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>Loading...</div></div>
-  <section id="view-auth" class="lamp-room">
+  <section id="view-auth" class="lamp-room" data-lamp="amber">
     <div class="lamp-stage">
       <div class="lamp-wrap" aria-hidden="false">
         <div class="lamp-glow"></div><div class="lamp-beam"></div>
@@ -519,10 +519,10 @@ function setLampColour(colour){
   if(LAMP_COLOURS.indexOf(colour)<0)colour='amber';
   var room=$('view-auth');if(room)room.setAttribute('data-lamp',colour);
   document.querySelectorAll('.lamp-colour').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-colour')===colour?'true':'false')});
-  try{localStorage.setItem('cc_lamp_colour',colour)}catch(e){}
+  try{localStorage.setItem('cc_lamp_colour_v2',colour)}catch(e){}
   return colour;
 }
-try{setLampColour(localStorage.getItem('cc_lamp_colour')||'amber')}catch(e){setLampColour('amber')}
+try{setLampColour(localStorage.getItem('cc_lamp_colour_v2')||'amber')}catch(e){setLampColour('amber')}
 /* Fireflies around the lamp; colour follows --lamp vars. Card inert until pull. */
 (function makeFireflies(){
   var box=$('fireflies');if(!box)return;
