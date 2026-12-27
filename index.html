@@ -273,7 +273,9 @@ function deviceId(){var d=localStorage.getItem('cc_device');if(!d){d=uuid();loca
 var _inflight=0;
 function loadBar(){var b=$('loadBar');if(b)b.className=_inflight>0?'on':''}
 function syncThemeButtons(){var dark=document.body.classList.contains('dark');document.querySelectorAll('.theme-toggle').forEach(function(b){b.setAttribute('aria-pressed',dark?'true':'false');b.title=dark?'Switch to light mode':'Switch to dark mode'})}
-function toggleTheme(){var dark=!document.body.classList.contains('dark');document.body.classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);try{localStorage.setItem('cc_theme',dark?'dark':'light')}catch(e){}syncThemeButtons()}
+function applyTheme(theme){var dark=theme==='dark';document.body.classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);try{localStorage.setItem('cc_theme',dark?'dark':'light')}catch(e){}syncThemeButtons();return dark?'dark':'light'}
+function applyUserTheme(user){if(user)applyTheme(user.theme==='dark'?'dark':'light')}
+function toggleTheme(){var theme=applyTheme(document.body.classList.contains('dark')?'light':'dark');if(S.token&&S.user){S.user.theme=theme;try{localStorage.setItem('cc_user',JSON.stringify(S.user))}catch(e){}api('saveTheme',{theme:theme}).catch(function(){})}}
 syncThemeButtons();
 /* Static-hosting transport: same backend, called over fetch so the page opens on any phone/browser.
    text/plain avoids a CORS preflight; Apps Script doPost parses the
@@ -345,7 +347,7 @@ function doAuth(){
   var payload={mobile:mobile,password:pass};if(S.firstRun)payload.name=$('authName').value.trim();
   var btn=$('authBtn');btn.disabled=true;btn.textContent='Please wait...';
   api(S.firstRun?'createFirstAdmin':'login',payload).then(function(r){
-    S.token=r.token;S.user=r.user;S.settings=r.settings||{};
+    S.token=r.token;S.user=r.user;S.settings=r.settings||{};applyUserTheme(S.user);
     localStorage.setItem('cc_token',S.token);localStorage.setItem('cc_user',JSON.stringify(r.user));
     var af=$('authForm'),as=$('authSuccess');
     if(af&&as){af.style.display='none';as.style.display='block';setTimeout(enterApp,950)}else enterApp();
@@ -1134,7 +1136,7 @@ function saveDropdowns(){
     $('appTitle').textContent=S.settings.appName||'Community Center';
     if(!st.hasUsers){showAuth(true);return}
     if(S.token&&me&&me.user){
-      S.settings=me.settings||S.settings;S.user=me.user;
+      S.settings=me.settings||S.settings;S.user=me.user;applyUserTheme(S.user);
       localStorage.setItem('cc_user',JSON.stringify(me.user));
       enterApp();
     }
