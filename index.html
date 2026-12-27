@@ -158,6 +158,28 @@ body.dark .lamp-card h2{color:#ffcf7d}
 body.dark .lamp-card label{color:#d8c49a}
 body.dark .lamp-card input{border-color:#6b5322;background:#14100b;color:#fff3d6}
 body.dark .lamp-card .muted{color:#cbbd9d}
+
+/* Mode select after every fresh login */
+#modeSelect{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,15,35,.72)}
+#modeSelect.hidden{display:none!important}
+.mode-card{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);max-width:560px;width:100%;padding:30px 28px;text-align:center}
+.mode-card h2{font-size:28px;margin:0 0 8px}
+.mode-card p{color:var(--muted);margin:0 0 22px;font-size:15px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode-option{position:relative;border:3px solid var(--line);border-radius:16px;padding:28px 14px 22px;cursor:pointer;font:inherit;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.mode-option:hover{transform:translateY(-2px)}
+.mode-option:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.mode-option.light{background:#ffffff;color:#1c2733}
+.mode-option.dark{background:#0b1220;color:#e8eef6}
+.mode-option .mode-icon{display:block;font-size:44px;line-height:1;margin-bottom:12px}
+.mode-option.light .mode-icon{color:#e8a33d}
+.mode-option.dark .mode-icon{color:#ffcf7d}
+.mode-option b{display:block;font-size:19px;margin-bottom:5px}
+.mode-option small{opacity:.72;font-size:13px}
+.mode-option.selected{border-color:#0b84e3;box-shadow:0 0 0 3px rgba(11,132,227,.28)}
+.mode-current{display:none;position:absolute;top:10px;right:10px;background:#0b84e3;color:#fff;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700}
+.mode-option.selected .mode-current{display:inline-block}
+@media(max-width:520px){.mode-card{padding:24px 18px}.mode-card h2{font-size:24px}.mode-options{grid-template-columns:1fr}.mode-option{padding:20px 14px 16px}.mode-option .mode-icon{font-size:36px;margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -329,6 +351,7 @@ function toggleLamp(){
   if(on){var f=S.firstRun?$('authName'):$('authMobile');if(f)setTimeout(function(){f.focus()},350)}
 }
 function showAuth(firstRun){
+  $('modeSelect').classList.add('hidden');
   if(!landingSeen)$('landing').classList.remove('hidden');
   var room=$('view-auth');if(room)room.classList.remove('on');
   var ls=$('lampString');if(ls){ls.setAttribute('aria-pressed','false');ls.setAttribute('aria-label','Pull the string to turn the lamp on')}
@@ -350,8 +373,28 @@ function doAuth(){
     S.token=r.token;S.user=r.user;S.settings=r.settings||{};applyUserTheme(S.user);
     localStorage.setItem('cc_token',S.token);localStorage.setItem('cc_user',JSON.stringify(r.user));
     var af=$('authForm'),as=$('authSuccess');
-    if(af&&as){af.style.display='none';as.style.display='block';setTimeout(enterApp,950)}else enterApp();
+    if(af&&as){af.style.display='none';as.style.display='block';setTimeout(showModeSelect,950)}else showModeSelect();
   }).catch(function(e){btn.disabled=false;btn.textContent=S.firstRun?'Create Admin and log in':'Log in';fail(e)});
+}
+function showModeSelect(){
+  var current=(S.user&&S.user.theme==='dark')||document.body.classList.contains('dark')?'dark':'light';
+  ['light','dark'].forEach(function(theme){
+    var btn=$(theme==='dark'?'modeDark':'modeLight');
+    if(btn){btn.classList.toggle('selected',theme===current);btn.setAttribute('aria-pressed',theme===current?'true':'false')}
+  });
+  $('modeSelect').classList.remove('hidden');
+  var selected=$(current==='dark'?'modeDark':'modeLight');
+  if(selected)setTimeout(function(){selected.focus()},50);
+}
+function chooseMode(theme){
+  theme=applyTheme(theme);
+  if(S.token&&S.user){
+    S.user.theme=theme;
+    try{localStorage.setItem('cc_user',JSON.stringify(S.user))}catch(e){}
+    api('saveTheme',{theme:theme}).catch(function(){});
+  }
+  $('modeSelect').classList.add('hidden');
+  enterApp();
 }
 function doLogout(){api('logout',{}).catch(function(){}).then(function(){localStorage.removeItem('cc_token');S.token='';S.user=null;landingSeen=false;showAuth(false);msg('Logged out.')})}
 function changePw(){
@@ -366,7 +409,7 @@ function enterApp(){
   if(S.user&&S.user.role!=='admin'&&access.length&&access.indexOf(S.biz)<0){
     S.biz=access[0];localStorage.setItem('cc_biz',S.biz);
   }
-  $('landing').classList.add('hidden');
+  $('landing').classList.add('hidden');$('modeSelect').classList.add('hidden');
   $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');
   $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
   var mob=String(S.user.mobile||'');if(/^1[3-9]\d{8}$/.test(mob))mob='0'+mob;$('who').textContent=S.user.name+' - '+mob+' - '+S.user.role;
@@ -1144,5 +1187,26 @@ function saveDropdowns(){
   }).catch(fail);
 })();
 </script>
+
+<section id="modeSelect" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+  <div class="mode-card">
+    <h2 id="modeTitle">Choose your mode</h2>
+    <p>Select Light or Dark mode for your comfort.</p>
+    <div class="mode-options">
+      <button type="button" id="modeLight" class="mode-option light" onclick="chooseMode('light')" aria-pressed="false">
+        <span class="mode-current">Current</span>
+        <span class="mode-icon" aria-hidden="true">&#9728;</span>
+        <b>Light Mode</b>
+        <small>Bright and clear</small>
+      </button>
+      <button type="button" id="modeDark" class="mode-option dark" onclick="chooseMode('dark')" aria-pressed="false">
+        <span class="mode-current">Current</span>
+        <span class="mode-icon" aria-hidden="true">&#9790;</span>
+        <b>Dark Mode</b>
+        <small>Easy on the eyes</small>
+      </button>
+    </div>
+  </div>
+</section>
 </body>
 </html>
