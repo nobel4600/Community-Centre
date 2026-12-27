@@ -473,6 +473,8 @@ body.logged-in header{display:none}
     <section id="view-loans" class="hidden"></section>
     <section id="view-investments" class="hidden"></section>
     <section id="view-land" class="hidden"></section>
+    <section id="view-doctors" class="hidden"></section>
+    <section id="view-patients" class="hidden"></section>
     <section id="view-documents" class="hidden"></section>
     <section id="view-reports" class="hidden"></section>
     <section id="view-database" class="hidden"></section>
@@ -751,11 +753,12 @@ function bizType(){
   /* Before the business list loads, known ids still give the right tabs. */
   if(S.biz==='sirs-finance')return 'finance';
   if(S.biz==='land-property')return 'land';
+  if(S.biz==='marketing')return 'marketing';
   return 'business';
 }
 function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
 function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
-var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
+var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
 /* Tabs belong to the selected business: pick Community Center and only
    its tabs show; Sir's Finance has no Bookings/Materials; Land & Property
    shows the Land File instead of Transactions. Land File additionally
@@ -769,6 +772,8 @@ function allowedViews(){
     if(canAccessBiz('land-property'))views.push('land');
     views.push('documents','reports');
   }
+  else if(type==='marketing')views=['dashboard','doctors','documents','reports'];
+  else if(S.biz==='clinic')views=['dashboard','patients','transactions','bookings','materials','loans','investments','documents','reports'];
   else views=['dashboard','transactions','bookings','materials','loans','investments','documents','reports'];
   if(S.user&&S.user.role==='admin')views=views.concat(['database','users','settings']);
   return views;
@@ -798,6 +803,8 @@ function showView(v){
   else if(v==='loans')renderEntity('loans');
   else if(v==='investments')renderEntity('investments');
   else if(v==='land')renderLand();
+  else if(v==='doctors')renderDoctors();
+  else if(v==='patients')renderPatients();
   else if(v==='documents')renderDocs();
   else if(v==='reports')renderReports();
   else if(v==='database')renderDatabase();
@@ -818,7 +825,23 @@ function loadDashboard(){
     var recent=(d.recentTransactions||[]).map(txRow).join('');
     var bookings=(d.upcomingBookings||[]).map(function(b){
       return '<tr><td>'+esc(b.eventDate)+'</td><td>'+esc(b.customerName)+'</td><td>'+esc(b.hall)+'</td><td>'+money(b.dueAmount)+'</td></tr>'}).join('');
-    el.innerHTML='<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
+    var extraStats='';
+    if(d.doctorStats){
+      var distRows=Object.keys(d.doctorStats.districts||{}).sort().map(function(k){
+        return '<tr><td>'+esc(k)+'</td><td>'+d.doctorStats.districts[k]+'</td></tr>'}).join('');
+      extraStats='<div class="card"><h3>Marketing doctors</h3><div class="grid">'+
+        stat('Total doctors',d.doctorStats.total)+
+        stat('Districts',Object.keys(d.doctorStats.districts||{}).length)+'</div>'+
+        (distRows?'<div class="scroll"><table><tr><th>District</th><th>Doctors</th></tr>'+distRows+'</table></div>':'<p class="muted">No doctors yet. Add from the Doctors tab.</p>')+'</div>';
+    }
+    if(d.patientStats){
+      extraStats='<div class="card"><h3>Clinic patients</h3><div class="grid">'+
+        stat('Admitted now',d.patientStats.admitted)+
+        stat('Admitted today',d.patientStats.admittedToday)+
+        stat('Discharged',d.patientStats.discharged)+
+        stat('Total patients',d.patientStats.total)+'</div></div>';
+    }
+    el.innerHTML=extraStats+'<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
       '<div class="grid">'+
       stat(fin?'Balance remaining':'Total cash balance',money(d.totalCashBalance))+
       stat(fin?'Total In (Sir gave)':'Total income',money(d.totalIncome))+
@@ -1001,6 +1024,200 @@ function saveEntity(key){
 function delEntity(key,id){
   if(!confirm('Delete this record?'))return;
   api(ENT[key].del,{id:id}).then(function(){msg('Deleted.');loadEntity(key)}).catch(fail);
+}
+
+
+/* ---- Marketing doctors ---- */
+var DOC={items:[],total:0};
+var DOC_FIELDS=[['name','Doctor name','text'],['phone','Phone','tel'],['bkash','bKash number','tel'],['district','District','text'],['upazila','Upazila','text'],['union','Union','text'],['pourashava','Pourashava','text'],['address','Address','text'],['chamber','Chamber / Hospital','text'],['speciality','Speciality','text'],['notes','Notes','text']];
+function renderDoctors(){
+  var ed=S.editing.doctors;
+  $('view-doctors').innerHTML=
+    '<div class="card"><h2>Marketing - Doctors</h2>'+staffNote()+
+    '<p class="muted">Doctor list collected by marketing: name, phone, bKash, district / upazila / union / pourashava and chamber. Search by name, phone or area.</p>'+
+    '<h3>'+(ed?'Edit doctor':'Add doctor')+'</h3>'+
+    '<div class="row">'+DOC_FIELDS.map(function(f){return fieldHtml('doc',f,ed?ed[f[0]]:'')}).join('')+'</div>'+
+    '<button class="primary" onclick="saveDoctor()">'+(ed?'Save changes':'Add doctor')+'</button> '+
+    (ed?'<button class="ghost" onclick="S.editing.doctors=null;renderDoctors()">Cancel edit</button>':'')+
+    '</div><div class="card"><div class="row">'+
+    '<div><label>Search (name, phone, address, area)</label><input id="docSearch" oninput="renderDoctorTable()"></div>'+
+    '<div><label>District</label><select id="docDistrict" onchange="renderDoctorTable()"><option value="">All districts</option></select></div>'+
+    '<div><label>Upazila</label><select id="docUpazila" onchange="renderDoctorTable()"><option value="">All upazilas</option></select></div>'+
+    '<div><label>Union</label><select id="docUnion" onchange="renderDoctorTable()"><option value="">All unions</option></select></div>'+
+    '<div><label>Pourashava</label><select id="docPourashava" onchange="renderDoctorTable()"><option value="">All pourashavas</option></select></div>'+
+    '<div class="narrow"><button class="ghost" onclick="exportDoctorsCsv()">Export CSV</button></div></div>'+
+    '<div id="doctorList" style="margin-top:12px">Loading...</div></div>';
+  loadDoctors();
+}
+function loadDoctors(){
+  api('listDoctors',{limit:500}).then(function(r){
+    DOC.items=r.items||[];DOC.total=r.total||DOC.items.length;
+    S.cache.doctors={};DOC.items.forEach(function(x){S.cache.doctors[x.id]=x});
+    fillAreaFilter('docDistrict','district','All districts');
+    fillAreaFilter('docUpazila','upazila','All upazilas');
+    fillAreaFilter('docUnion','union','All unions');
+    fillAreaFilter('docPourashava','pourashava','All pourashavas');
+    renderDoctorTable();
+  }).catch(fail);
+}
+function fillAreaFilter(id,field,label){
+  var el=$(id);if(!el)return;
+  var cur=el.value,seen={};
+  DOC.items.forEach(function(x){var v=String(x[field]||'').trim();if(v)seen[v]=true});
+  el.innerHTML='<option value="">'+label+'</option>'+opts(Object.keys(seen).sort(),cur);
+  el.value=cur;
+}
+function doctorFiltered(){
+  var q=($('docSearch')?$('docSearch').value:'').trim().toLowerCase();
+  var d=$('docDistrict')?$('docDistrict').value:'',u=$('docUpazila')?$('docUpazila').value:'',
+      un=$('docUnion')?$('docUnion').value:'',po=$('docPourashava')?$('docPourashava').value:'';
+  return DOC.items.filter(function(x){
+    if(d&&x.district!==d)return false;
+    if(u&&x.upazila!==u)return false;
+    if(un&&x.union!==un)return false;
+    if(po&&x.pourashava!==po)return false;
+    if(!q)return true;
+    return [x.name,x.phone,x.bkash,x.district,x.upazila,x.union,x.pourashava,x.address,x.chamber,x.speciality,x.notes]
+      .join(' ').toLowerCase().indexOf(q)>=0;
+  });
+}
+function phoneLinks(phone){
+  var digits=String(phone||'').replace(/[^0-9+]/g,'');
+  if(!digits)return '';
+  var intl=digits.replace(/^\+/,'');
+  if(/^01[3-9]\d{8}$/.test(intl))intl='88'+intl;
+  return ' <a href="tel:'+esc(digits)+'">Call</a> <a href="https://wa.me/'+esc(intl)+'" target="_blank" rel="noopener">WhatsApp</a>';
+}
+function renderDoctorTable(){
+  var el=$('doctorList');if(!el)return;
+  var rows=doctorFiltered();
+  el.innerHTML='<p class="muted">'+rows.length+' of '+DOC.total+' doctors</p>'+
+    '<div class="scroll"><table><tr><th>Name</th><th>Phone</th><th>bKash</th><th>Area</th><th>Chamber / Speciality</th><th></th></tr>'+
+    (rows.map(function(x){
+      var area=[x.union,x.pourashava,x.upazila,x.district].filter(Boolean).join(', ');
+      return '<tr><td>'+esc(x.name)+(x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</td>'+
+        '<td>'+esc(x.phone)+phoneLinks(x.phone)+'</td><td>'+esc(x.bkash)+'</td>'+
+        '<td>'+esc(area)+(x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+'</td>'+
+        '<td>'+esc(x.chamber)+(x.speciality?'<div class="muted">'+esc(x.speciality)+'</div>':'')+'</td>'+
+        '<td><button class="ghost" onclick="editDoctor(\''+esc(x.id)+'\')">Edit</button> '+
+        '<button class="danger" onclick="delDoctor(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+    }).join('')||'<tr><td colspan="6" class="muted">No doctors found.</td></tr>')+'</table></div>';
+}
+function editDoctor(id){S.editing.doctors=(S.cache.doctors||{})[id]||null;renderDoctors();window.scrollTo(0,0)}
+function saveDoctor(){
+  var ed=S.editing.doctors,p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined};
+  DOC_FIELDS.forEach(function(f){p[f[0]]=$('doc_'+f[0]).value.trim()});
+  if(!p.name){msg('Enter doctor name.','err');return}
+  api('saveDoctor',p).then(function(r){
+    if(r.conflict)msg('Someone else changed this doctor. Reloaded - please check.','warn');
+    else msg('Doctor saved.');
+    S.editing.doctors=null;renderDoctors();
+  }).catch(fail);
+}
+function delDoctor(id){
+  if(!confirm('Delete this doctor?'))return;
+  api('deleteDoctor',{id:id}).then(function(){msg('Deleted.');loadDoctors()}).catch(fail);
+}
+function exportDoctorsCsv(){
+  var head=['Name','Phone','bKash','District','Upazila','Union','Pourashava','Address','Chamber','Speciality','Notes'];
+  var lines=[head.join(',')].concat(doctorFiltered().map(function(x){
+    return [x.name,x.phone,x.bkash,x.district,x.upazila,x.union,x.pourashava,x.address,x.chamber,x.speciality,x.notes]
+      .map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',');
+  }));
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='Marketing-Doctors.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+/* ---- Clinic patients ---- */
+var PAT={items:[],total:0};
+var PAT_FIELDS=[['name','Patient name','text'],['age','Age','number'],['gender','Gender','select',['Male','Female','Other']],['phone','Phone','tel'],['address','Address','text'],['guardian','Guardian','text'],['guardianPhone','Guardian phone','tel'],['admissionDate','Admission date','date'],['bedCabin','Bed / Cabin','text'],['doctor','Doctor','text'],['problem','Disease / Problem','text'],['referredBy','Referred by','text'],['status','Status','select',['Admitted','Discharged']],['dischargeDate','Discharge date','date'],['notes','Notes','text']];
+function renderPatients(){
+  var ed=S.editing.patients;
+  $('view-patients').innerHTML=
+    '<div class="card"><h2>Clinic - Patients</h2>'+staffNote()+
+    '<p class="muted">Patient admission information: who was admitted, bed/cabin, doctor, problem and discharge.</p>'+
+    '<h3>'+(ed?'Edit patient':'Admit patient')+'</h3>'+
+    '<div class="row">'+PAT_FIELDS.map(function(f){
+      var v=ed?ed[f[0]]:(f[0]==='admissionDate'?today():'');
+      return fieldHtml('pat',f,v)}).join('')+'</div>'+
+    '<button class="primary" onclick="savePatient()">'+(ed?'Save changes':'Admit patient')+'</button> '+
+    (ed?'<button class="ghost" onclick="S.editing.patients=null;renderPatients()">Cancel edit</button>':'')+
+    '</div><div class="card"><div class="row">'+
+    '<div><label>Search (name, phone, bed, doctor, problem)</label><input id="patSearch" oninput="renderPatientTable()"></div>'+
+    '<div><label>Status</label><select id="patStatus" onchange="renderPatientTable()"><option value="">All</option><option>Admitted</option><option>Discharged</option></select></div>'+
+    '</div><div id="patList" style="margin-top:12px">Loading...</div></div>';
+  loadPatients();
+}
+function loadPatients(){
+  api('listPatients',{limit:500}).then(function(r){
+    PAT.items=r.items||[];PAT.total=r.total||PAT.items.length;
+    S.cache.patients={};PAT.items.forEach(function(x){S.cache.patients[x.id]=x});
+    renderPatientTable();
+  }).catch(fail);
+}
+function patientFiltered(){
+  var q=($('patSearch')?$('patSearch').value:'').trim().toLowerCase();
+  var st=$('patStatus')?$('patStatus').value:'';
+  return PAT.items.filter(function(x){
+    if(st&&x.status!==st)return false;
+    if(!q)return true;
+    return [x.name,x.phone,x.address,x.guardian,x.guardianPhone,x.bedCabin,x.doctor,x.problem,x.referredBy,x.status,x.notes]
+      .join(' ').toLowerCase().indexOf(q)>=0;
+  });
+}
+function renderPatientTable(){
+  var el=$('patList');if(!el)return;
+  var rows=patientFiltered();
+  var admitted=PAT.items.filter(function(x){return x.status!=='Discharged'}).length;
+  el.innerHTML='<p class="muted">'+rows.length+' of '+PAT.total+' patients - '+admitted+' admitted now</p>'+
+    '<div class="scroll"><table><tr><th>Patient</th><th>Admission</th><th>Bed / Cabin</th><th>Doctor / Problem</th><th>Status</th><th></th></tr>'+
+    (rows.map(function(x){
+      return '<tr><td>'+esc(x.name)+
+        (x.age!==''&&x.age!=null?' <span class="muted">('+esc(x.age)+', '+esc(x.gender)+')</span>':'')+
+        (x.phone?'<div class="muted">'+esc(x.phone)+'</div>':'')+
+        (x.guardian?'<div class="muted">Guardian: '+esc(x.guardian)+(x.guardianPhone?' '+esc(x.guardianPhone):'')+'</div>':'')+
+        (x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+'</td>'+
+        '<td>'+esc(String(x.admissionDate||'').slice(0,10))+
+        (x.referredBy?'<div class="muted">Ref: '+esc(x.referredBy)+'</div>':'')+'</td>'+
+        '<td>'+esc(x.bedCabin)+'</td>'+
+        '<td>'+esc(x.doctor)+(x.problem?'<div class="muted">'+esc(x.problem)+'</div>':'')+
+        (x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</td>'+
+        '<td>'+esc(x.status||'Admitted')+
+        (x.status==='Discharged'&&x.dischargeDate?'<div class="muted">'+esc(String(x.dischargeDate).slice(0,10))+'</div>':'')+'</td>'+
+        '<td><button class="ghost" onclick="editPatient(\''+esc(x.id)+'\')">Edit</button> '+
+        (x.status!=='Discharged'?'<button class="ghost" onclick="dischargePatient(\''+esc(x.id)+'\')">Discharge</button> ':'')+
+        '<button class="danger" onclick="delPatient(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+    }).join('')||'<tr><td colspan="6" class="muted">No patients found.</td></tr>')+'</table></div>';
+}
+function editPatient(id){S.editing.patients=(S.cache.patients||{})[id]||null;renderPatients();window.scrollTo(0,0)}
+function savePatient(){
+  var ed=S.editing.patients,p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined};
+  PAT_FIELDS.forEach(function(f){
+    var v=$('pat_'+f[0]).value;
+    p[f[0]]=f[2]==='number'?(v===''?'':Number(v)||0):v.trim();
+  });
+  if(!p.name){msg('Enter patient name.','err');return}
+  api('savePatient',p).then(function(r){
+    if(r.conflict)msg('Someone else changed this patient. Reloaded - please check.','warn');
+    else msg('Patient saved.');
+    S.editing.patients=null;renderPatients();
+  }).catch(fail);
+}
+function dischargePatient(id){
+  var x=(S.cache.patients||{})[id];if(!x)return;
+  if(!confirm('Discharge '+x.name+' today?'))return;
+  var p={id:x.id,version:x.version,status:'Discharged',dischargeDate:today()};
+  PAT_FIELDS.forEach(function(f){if(p[f[0]]===undefined)p[f[0]]=x[f[0]]==null?'':x[f[0]]});
+  api('savePatient',p).then(function(r){
+    if(r.conflict)msg('Someone else changed this patient. Reloaded - please check.','warn');
+    else msg('Patient discharged.');
+    loadPatients();
+  }).catch(fail);
+}
+function delPatient(id){
+  if(!confirm('Delete this patient record?'))return;
+  api('deletePatient',{id:id}).then(function(){msg('Deleted.');loadPatients()}).catch(fail);
 }
 
 /* ---- Land File (separate section, independent of business switcher) ---- */
@@ -1395,7 +1612,7 @@ function renderSettings(){
     '<button class="ghost" onclick="backupNow()">Backup now</button></div>'+
     '<div class="card"><h2>Businesses / tabs</h2><div id="bizList">Loading...</div>'+
     '<h3>Add business</h3><div class="row"><div><label>Name</label><input id="bizNewName" placeholder="e.g. New Shop"></div>'+
-    '<div><label>Type</label><select id="bizNewType"><option value="business">Business</option><option value="finance">Finance</option><option value="land">Land</option></select></div>'+
+    '<div><label>Type</label><select id="bizNewType"><option value="business">Business</option><option value="finance">Finance</option><option value="land">Land</option><option value="marketing">Marketing</option></select></div>'+
     '<div class="narrow"><button class="primary" onclick="addBusiness()">Add</button></div></div></div>'+
     '<div class="card"><h2>Dropdown lists</h2><p class="muted">One item per line. Sub categories: write as Category: Sub category. Saving replaces the full lists for all businesses.</p>'+
     '<div class="row"><div><label>Descriptions</label><textarea id="ddDesc"></textarea></div>'+
