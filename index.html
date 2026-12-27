@@ -612,7 +612,7 @@ body.dark .scroll th{background:#1d2c44;color:var(--text)}
 </div>
 </div>
 <script>
-var S={token:(function(){try{return localStorage.getItem('cc_token')||sessionStorage.getItem('cc_token')||''}catch(e){return ''}})(),user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[]},view:'dashboard',firstRun:false,authMode:'signin',editing:{},cache:{}};
+var S={token:(function(){try{return localStorage.getItem('cc_token')||sessionStorage.getItem('cc_token')||''}catch(e){return ''}})(),user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[],materialItems:[],materialUnits:[]},view:'dashboard',firstRun:false,authMode:'signin',editing:{},cache:{}};
 function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){n=Number(n)||0;return (S.settings.currencyLabel||'Tk')+' '+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
@@ -1089,7 +1089,7 @@ function txRow(r){
     (r['Partner']?'<div class="muted">'+esc(r['Partner'])+'</div>':'')+
     '</td><td class="'+(ta.type==='income'?'in':'out')+'">'+label+'<br>'+money(ta.amount)+
     '</td><td>'+money(r['Total cash balance'])+'</td>'+
-    '<td><button class="ghost" onclick="editTx(\''+esc(r.id)+'\')">Edit</button></td></tr>';
+    '<td>'+(r.linkedType==='booking'?'<span class="muted">Booking</span>':'<button class="ghost" onclick="editTx(\''+esc(r.id)+'\')">Edit</button>')+'</td></tr>';
 }
 
 /* ---- Transactions ---- */
@@ -1140,7 +1140,7 @@ function loadTransactions(){
     S.cache.tx={};(r.items||[]).forEach(function(x){S.cache.tx[x.id]=x});
     $('txList').innerHTML='<p class="muted">'+r.total+' entries</p><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+
       ((r.items||[]).map(function(x){
-        return txRow(x).replace('</td></tr>',(isAdmin()?' <button class="danger" onclick="delTx(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>');
+        return txRow(x).replace('</td></tr>',(isAdmin()&&x.linkedType!=='booking'?' <button class=\"danger\" onclick=\"delTx(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>');
       }).join('')||'<tr><td colspan="6" class="muted">No entries.</td></tr>')+'</table></div>';
   }).catch(fail);
 }
@@ -1193,7 +1193,7 @@ var ENT={
   fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date','date'],['startTime','Start time','time'],['endTime','End time','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
   cols:[['eventDate','Date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['paidTotal','Paid total','paidTotal'],['dueAmount','Due','dueCalc'],['status','Status']]},
  materials:{title:'Materials',list:'listMaterials',upsert:'upsertMaterial',del:'deleteMaterial',
-  fields:[['item','Item','text'],['quantity','Quantity','number'],['unit','Unit','text'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
+  fields:[['item','Item','dropdown','materialItems'],['quantity','Quantity','number'],['unit','Unit','dropdown','materialUnits'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
   cols:[['date','Date'],['item','Item'],['quantity','Qty'],['unit','Unit'],['unitPrice','Unit price','money'],['totalPrice','Total','money'],['supplier','Supplier']]},
  loans:{title:'Loans',list:'listLoans',upsert:'upsertLoan',del:'deleteLoan',
   fields:[['lender','Lender','text'],['amount','Amount','number'],['interestRate','Interest rate %','number'],['startDate','Start date','date'],['dueDate','Due date','date'],['paidAmount','Paid amount','number'],['status','Status','select',['Running','Paid','Overdue']],['notes','Notes','text']],
@@ -1204,6 +1204,14 @@ var ENT={
 };
 function fieldHtml(prefix,f,val){
   var id=prefix+'_'+f[0];
+  if(f[2]==='dropdown'){
+    var list=S.dropdowns[f[3]]||[];
+    var other=!!val&&list.indexOf(val)<0;
+    return '<div><label>'+f[1]+'</label><select id="'+id+'Sel" onchange="otherToggle(\''+id+'\')">'+
+      '<option value="">Select...</option>'+opts(list,val)+
+      '<option value="__other"'+(other?' selected':'')+'>Other (type below)</option></select>'+
+      '<input id="'+id+'" placeholder="'+f[1]+'" style="margin-top:6px" value="'+esc(val==null?'':val)+'"></div>';
+  }
   if(f[2]==='select')return '<div><label>'+f[1]+'</label><select id="'+id+'">'+opts(f[3],val||f[3][0])+'</select></div>';
   return '<div><label>'+f[1]+'</label><input id="'+id+'" type="'+f[2]+'" value="'+esc(val==null?'':val)+'"></div>';
 }
@@ -1220,7 +1228,15 @@ function renderEntity(key){
     '</div><div class="card"><div class="row"><div><label>Search</label><input id="'+key+'Search"></div>'+
     '<div class="narrow"><button class="primary" onclick="loadEntity(\''+key+'\')">Search</button></div></div>'+
     '<div id="'+key+'List" style="margin-top:12px">Loading...</div></div>';
-  bindDraft(key,S.biz,c.fields.map(function(f){return key+'_'+f[0]}),ed?ed.id:null,'draftNote-'+key);
+  bindDraft(key,S.biz,c.fields.map(function(f){return key+'_'+f[0]}),ed?ed.id:null,'draftNote-'+key,
+    key==='materials'?function(){
+      [['materials_item','materialItems'],['materials_unit','materialUnits']].forEach(function(pr){
+        var inp=$(pr[0]),sel=$(pr[0]+'Sel');if(!inp||!sel)return;
+        sel.value=!inp.value?'':((S.dropdowns[pr[1]]||[]).indexOf(inp.value)>=0?inp.value:'__other');
+      });}:undefined);
+  if(key==='materials'&&!(S.dropdowns.materialItems||[]).length)
+    loadDropdowns().then(function(){
+      if(S.view==='materials'&&(S.dropdowns.materialItems||[]).length)renderEntity('materials')});
   if(key==='bookings')bookingPaySummary();
   loadEntity(key);
 }
@@ -1892,14 +1908,70 @@ function moveDoc(id,folder){
 
 /* ---- Reports / export ---- */
 function renderReports(){
+  var now=today(),from=now.slice(0,8)+'01';
   $('view-reports').innerHTML='<div class="card"><h2>Reports - '+esc(bizName())+'</h2>'+
     '<div class="row"><div><label>Group by</label><select id="repGroup"><option value="month">Month</option><option value="category">Category</option><option value="partner">Partner</option></select></div>'+
     '<div><label>Year (optional)</label><input id="repYear" placeholder="2026"></div>'+
-    '<div class="narrow"><button class="primary" onclick="loadReport()">Show report</button></div></div>'+
+    '<div class="narrow"><button class="primary" onclick="loadReport()">Show summary</button></div></div>'+
     '<div id="repList" style="margin-top:12px"></div></div>'+
-    '<div class="card"><h3>Sir\'s Sheet export</h3><p class="muted">Downloads this business in Sir\'s exact 17 columns (CSV, opens in Excel).</p>'+
-    '<button class="primary" onclick="exportCsv()">Download CSV</button></div>';
+    '<div class="card"><h3>Full Report</h3><p class="muted">Choose dates to see every entry in that period, then download the same report as CSV (opens in Excel).</p>'+
+    '<div class="row"><div><label>Date from</label><input id="repFrom" type="date" value="'+from+'"></div>'+
+    '<div><label>Date to</label><input id="repTo" type="date" value="'+now+'"></div>'+
+    '<div class="narrow"><button class="primary" onclick="loadFullReport()">Show report</button></div>'+
+    '<div class="narrow"><button class="ghost" onclick="exportCsv(\'full\')">Full Report CSV</button></div></div>'+
+    '<div id="fullRepList" style="margin-top:12px"></div></div>';
   loadReport();
+  loadFullReport();
+}
+function reportRange(){
+  var from=$('repFrom').value,to=$('repTo').value;
+  if(!from||!to){msg('Choose Date from and Date to.','err');return null}
+  if(from>to){msg('Date from must be on or before Date to.','err');return null}
+  return {dateFrom:from,dateTo:to};
+}
+function reportSectionHtml(sec){
+  var cols={
+    bookings:[['Receipt No','receiptNo'],['Customer','customerName'],['Date','eventDate'],['Hall','hall'],['Rent','totalRent','money'],['Paid','paidTotal','money'],['Due','dueAmount','money'],['Status','status']],
+    transactions:[['Date','Date'],['Description','Description'],['Category','Category'],['Sub Category','Sub Category'],['Partner','Partner'],['Debited','Debited','money'],['Credited','Credited','money'],['Notes','Notes']],
+    materials:[['Date','date'],['Item','item'],['Quantity','quantity'],['Unit','unit'],['Unit Price','unitPrice','money'],['Total','totalPrice','money'],['Supplier','supplier'],['Used In','usedIn']],
+    loans:[['Lender','lender'],['Start Date','startDate'],['Due Date','dueDate'],['Amount','amount','money'],['Paid','paidAmount','money'],['Due','dueAmount','money'],['Status','status']],
+    investments:[['Date','date'],['Partner','partner'],['Amount','amount','money'],['Notes','notes']]
+  }[sec.key]||[];
+  var sum=sec.summary||{},items=sec.items||[];
+  var rows=items.map(function(x){
+    return '<tr>'+cols.map(function(c){
+      var raw=x[c[1]]==null?'':String(x[c[1]]);
+      if(c[1]==='Date'||c[1]==='eventDate'||c[1]==='date'||c[1]==='startDate'||c[1]==='dueDate')raw=raw.slice(0,10);
+      return '<td>'+(c[2]==='money'?money(x[c[1]]):esc(raw))+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+  var total='';
+  if(sec.key==='bookings')total='<b>'+sum.count+' bookings</b> &middot; Rent '+money(sum.totalRent)+' &middot; Paid '+money(sum.paidTotal)+' &middot; Due '+money(sum.dueAmount);
+  else if(sec.key==='transactions')total='<b>'+sum.count+' entries</b> &middot; Income '+money(sum.income)+' &middot; Expense '+money(sum.expense)+' &middot; Net '+money((sum.income||0)-(sum.expense||0))+' &middot; Debited '+money(sum.debited)+' &middot; Credited '+money(sum.credited);
+  else if(sec.key==='materials')total='<b>'+sum.count+' entries</b> &middot; Quantity '+(sum.quantity||0)+' &middot; Total '+money(sum.totalPrice);
+  else if(sec.key==='loans')total='<b>'+sum.count+' loans</b> &middot; Amount '+money(sum.amount)+' &middot; Paid '+money(sum.paidAmount)+' &middot; Due '+money(sum.dueAmount);
+  else if(sec.key==='investments')total='<b>'+sum.count+' entries</b> &middot; Total '+money(sum.amount);
+  return '<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
+    '<h4 style="margin:0">'+esc(sec.title)+'</h4>'+
+    '<button class="ghost" onclick="exportCsv(\''+esc(sec.key)+'\')">Download CSV</button></div>'+
+    '<p class="muted">'+sum.count+' record(s)'+(items.length<sum.count?' &middot; showing first '+items.length:'')+'</p>'+
+    '<div class="scroll"><table><tr>'+cols.map(function(c){return '<th>'+esc(c[0])+'</th>'}).join('')+'</tr>'+
+    (rows||'<tr><td colspan="'+cols.length+'" class="muted">No records in this date range.</td></tr>')+
+    '</table></div><p style="margin-top:8px">'+total+'</p></div>';
+}
+function loadFullReport(){
+  var range=reportRange();if(!range)return;
+  $('fullRepList').innerHTML='<p class="muted">Loading...</p>';
+  api('report',{businessId:S.biz,groupBy:'month',includeTransactions:true,
+    dateFrom:range.dateFrom,dateTo:range.dateTo}).then(function(r){
+    var sections=r.sections||[];
+    if(!sections.length&&r.transactions)sections=[{key:'transactions',
+      title:'Transactions (Income / Expense)',items:r.transactions,
+      summary:r.summary}];
+    $('fullRepList').innerHTML=
+      '<p class="muted">'+esc(range.dateFrom)+' to '+esc(range.dateTo)+'</p>'+
+      sections.map(reportSectionHtml).join('');
+  }).catch(fail);
 }
 function loadReport(){
   var p={businessId:S.biz,groupBy:$('repGroup').value};
@@ -1913,11 +1985,12 @@ function loadReport(){
       '<tr><th>Total</th><th></th><th>'+money(ti)+'</th><th>'+money(te)+'</th><th>'+money(ti-te)+'</th><th></th><th></th></tr></table></div>';
   }).catch(fail);
 }
-function exportCsv(){
-  api('exportCsv',{businessId:S.biz}).then(function(r){
+function exportCsv(section){
+  var range=reportRange();if(!range)return;
+  api('exportCsv',{businessId:S.biz,section:section||'full',dateFrom:range.dateFrom,dateTo:range.dateTo}).then(function(r){
     var blob=new Blob(['\ufeff'+r.csv],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=r.fileName||'Sirs-Sheet.csv';document.body.appendChild(a);a.click();a.remove();
+    a.download=r.fileName||'Full-Report.csv';document.body.appendChild(a);a.click();a.remove();
     msg('CSV downloaded.');
   }).catch(fail);
 }
@@ -2096,7 +2169,9 @@ function renderSettings(){
     '<div class="row"><div><label>Descriptions</label><textarea id="ddDesc"></textarea></div>'+
     '<div><label>Categories</label><textarea id="ddCat"></textarea></div>'+
     '<div><label>Sub categories</label><textarea id="ddSub"></textarea></div>'+
-    '<div><label>Partners</label><textarea id="ddPartner"></textarea></div></div>'+
+    '<div><label>Partners</label><textarea id="ddPartner"></textarea></div>'+
+    '<div><label>Material items</label><textarea id="ddMatItem"></textarea></div>'+
+    '<div><label>Material units</label><textarea id="ddMatUnit"></textarea></div></div>'+
     '<button class="primary" onclick="saveDropdowns()">Save dropdowns</button></div>';
     loadBizAdmin();fillDropdownEditors();
   }).catch(fail);
@@ -2161,6 +2236,8 @@ function fillDropdownEditors(){
     $('ddDesc').value=(d.descriptions||[]).join('\n');
     $('ddCat').value=(d.categories||[]).join('\n');
     $('ddPartner').value=(d.partners||[]).join('\n');
+    $('ddMatItem').value=(d.materialItems||[]).join('\n');
+    $('ddMatUnit').value=(d.materialUnits||[]).join('\n');
     var subs=[];
     Object.keys(d.subCategories||{}).forEach(function(cat){
       (d.subCategories[cat]||[]).forEach(function(sub){subs.push(cat+': '+sub)});
@@ -2174,6 +2251,8 @@ function saveDropdowns(){
   lines('ddDesc').forEach(function(v){items.push({type:'description',parent:'',value:v})});
   lines('ddCat').forEach(function(v){items.push({type:'category',parent:'',value:v})});
   lines('ddPartner').forEach(function(v){items.push({type:'partner',parent:'',value:v})});
+  lines('ddMatItem').forEach(function(v){items.push({type:'materialItem',parent:'',value:v})});
+  lines('ddMatUnit').forEach(function(v){items.push({type:'materialUnit',parent:'',value:v})});
   lines('ddSub').forEach(function(line){
     var i=line.indexOf(':');
     if(i>0)items.push({type:'subCategory',parent:line.slice(0,i).trim(),value:line.slice(i+1).trim()});
