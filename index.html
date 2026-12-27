@@ -373,7 +373,7 @@ body.logged-in header{display:none}
 <div class="wrap">
   <div id="msg" class="msg"></div>
   <div id="queueBar" class="msg warn"></div><div id="loadBar"><div class="spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>Loading...</div></div>
-  <section id="view-auth" class="lamp-room" data-lamp="amber">
+  <section id="view-auth" class="lamp-room" data-lamp="purple">
     <div class="lamp-stage">
       <div class="lamp-wrap" aria-hidden="false">
         <div class="lamp-glow"></div><div class="lamp-beam"></div>
@@ -519,10 +519,10 @@ function setLampColour(colour){
   if(LAMP_COLOURS.indexOf(colour)<0)colour='amber';
   var room=$('view-auth');if(room)room.setAttribute('data-lamp',colour);
   document.querySelectorAll('.lamp-colour').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-colour')===colour?'true':'false')});
-  try{localStorage.setItem('cc_lamp_colour_v2',colour)}catch(e){}
+  try{localStorage.setItem('cc_lamp_colour_v3',colour)}catch(e){}
   return colour;
 }
-try{setLampColour(localStorage.getItem('cc_lamp_colour_v2')||'amber')}catch(e){setLampColour('amber')}
+try{setLampColour(localStorage.getItem('cc_lamp_colour_v3')||'purple')}catch(e){setLampColour('purple')}
 /* Fireflies around the lamp; colour follows --lamp vars. Card inert until pull. */
 (function makeFireflies(){
   var box=$('fireflies');if(!box)return;
