@@ -348,6 +348,16 @@ button:active:not(:disabled),.mode-option:active{transform:translateY(1px) scale
 .sheet-tabs button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px;color:var(--text)}
 body.dark .sheet-tabs button{background:#1b2740}
 .sheet-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* All Dolil PDF tables: clear column/row dividers, shaded sticky header */
+#view-sirfiles{--sir-line:#aebfd2}
+body.dark #view-sirfiles{--sir-line:#3d5470}
+#view-sirfiles .scroll{overflow:auto;max-height:72vh;border:1px solid var(--sir-line);border-radius:8px}
+#view-sirfiles table{border-collapse:separate;border-spacing:0}
+#view-sirfiles th,#view-sirfiles td{border-right:1px solid var(--sir-line);border-bottom:1px solid var(--sir-line);padding:8px}
+#view-sirfiles th:last-child,#view-sirfiles td:last-child{border-right:0}
+#view-sirfiles tr:last-child td{border-bottom:0}
+#view-sirfiles th{position:sticky;top:0;z-index:2;background:#e3ebf5;color:var(--navy)}
+body.dark #view-sirfiles th{background:#1d2c44;color:var(--text)}
 </style>
 </head>
 <body>
