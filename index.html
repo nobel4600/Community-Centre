@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%231f3864%27/%3E%3Cpath d=%27M10 26 L32 12 L54 26 Z%27 fill=%27none%27 stroke=%27%23e8a33d%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 30 V50 M48 30 V50 M12 52 H52%27 stroke=%27%23e8a33d%27 stroke-width=%273%27 fill=%27none%27/%3E%3Ccircle cx=%2732%27 cy=%2739%27 r=%276%27 fill=%27%23ffd166%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('cc_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <style>
 :root{--navy:#1f3864;--blue:#2e75b6;--bg:#f2f5f9;--card:#fff;--text:#1c2733;--muted:#66788a;--line:#d9e2ec;--green:#1e7d46;--red:#b3261e;--amber:#9a6a00}
@@ -16,7 +16,7 @@ header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;flex-wra
 header h1{font-size:19px;margin:0}header .who{font-size:13px;opacity:.9}
 header .credit{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:2px;line-height:1.3}
 header .credit-by{font-size:12px;font-weight:normal;font-style:normal;color:#c8d7eb;letter-spacing:normal}
-header .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#00ff00;letter-spacing:normal}
+header .credit-name{font-family:"Dancing Script","Allura",cursive;font-weight:700;font-style:normal;font-size:26px;color:#00ff00;letter-spacing:normal}
 .wrap{max-width:1150px;margin:0 auto;padding:14px}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 nav button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}
@@ -159,7 +159,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 @media(prefers-reduced-motion:reduce){.firefly{animation:none;opacity:.55}.lamp-room:not(.on) .firefly{opacity:.14}.pull-hint{animation:none}.lamp-card{transition:none}}
 @media(max-width:760px){.lamp-room{padding:18px 14px 22px;justify-content:flex-start}.lamp-stage{gap:2px}.lamp-wrap{height:330px;transform:scale(.8);margin:-34px 0 -30px}.lamp-card{width:100%;max-width:400px;padding:24px 20px 18px}.lamp-colours{margin-top:22px}}
 @media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:6px;flex-direction:column}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
-@media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:19px}.wrap{padding:10px}}
+@media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:24px}.wrap{padding:10px}}
 
 /* Hero floating shapes (CSS only) */
 .shape{position:absolute;z-index:1;pointer-events:none;animation:heroFloat 9s ease-in-out infinite}
@@ -240,7 +240,7 @@ body.dark .lamp-card .muted{color:#9aa0ab}
 
 /* Logged-in shell (BeTheme-style template on dashboard) */
 header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgba(16,32,64,.12);position:relative;z-index:5}
-.app-logo{font-size:26px;font-weight:800;letter-spacing:-.5px;color:#1c2733;white-space:nowrap}
+.app-logo{font-family:"Dancing Script","Allura",cursive;font-size:32px;font-weight:700;letter-spacing:normal;color:#1c2733;white-space:nowrap}
 .app-logo span{color:#0b84e3}
 #headActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 #headActions.hidden{display:none!important}
@@ -251,12 +251,12 @@ header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgb
 .app-hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:36px 22px 32px;background:radial-gradient(ellipse at 50% 30%,#1d3a73 0,#12275a 45%,#08163a 80%,#050f2c 100%)}
 .app-hero.hidden{display:none!important}
 .app-hero-inner{position:relative;z-index:2}
-.app-hero .app-eyebrow{font-size:13px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#8ec5ff;margin:0 0 6px}
+.app-hero .app-eyebrow{font-family:"Dancing Script","Allura",cursive;font-size:32px;font-weight:700;letter-spacing:normal;text-transform:none;color:#8ec5ff;margin:0 0 6px}
 .app-hero h2{font-size:40px;font-weight:700;margin:0 0 10px;letter-spacing:.2px}
 .app-hero .who{display:inline-block;font-size:14px;color:#e8eefc;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:6px 16px}
 .app-hero .credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 7px;margin-top:14px;line-height:1.3}
 .app-hero .credit-by{font-size:12px;color:#b9c8e8}
-.app-hero .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#00ff00}
+.app-hero .credit-name{font-family:"Dancing Script","Allura",cursive;font-weight:700;font-style:normal;font-size:26px;color:#00ff00}
 .app-hero .shape.s1{width:84px;height:84px;left:6%;top:14%}
 .app-hero .shape.s2{width:40px;height:40px;right:11%;top:16%}
 .app-hero .shape.s3{width:120px;height:120px;right:4%;bottom:-34px}
@@ -282,7 +282,7 @@ body.dark .card{box-shadow:0 6px 22px rgba(0,0,0,.45)}
 body.dark .stat{background:linear-gradient(160deg,#18263c,#101b2c)}
 body.dark .stat b{color:#cfe4ff}
 body.dark .app-hero .credit-name{color:#00ff00}
-@media(max-width:760px){header{justify-content:center;padding:12px 14px}.app-logo{font-size:23px}#headActions{justify-content:center}.app-hero{padding:28px 16px 26px}.app-hero h2{font-size:31px}.app-hero .credit-name{font-size:19px}.app-hero .shape.s3{width:84px;height:84px}.app-hero .shape.s1{width:56px;height:56px}.card{padding:16px}}
+@media(max-width:760px){header{justify-content:center;padding:12px 14px}.app-logo{font-size:27px}#headActions{justify-content:center}.app-hero{padding:28px 16px 26px}.app-hero h2{font-size:31px}.app-hero .credit-name{font-size:24px}.app-hero .shape.s3{width:84px;height:84px}.app-hero .shape.s1{width:56px;height:56px}.card{padding:16px}}
 
 /* Full-page template + left sidebar (2026-12-27) */
 body{background:linear-gradient(160deg,#eef4fc 0,#e2ebf7 45%,#d7e4f3 100%);min-height:100vh}
@@ -294,7 +294,7 @@ body.dark{background:linear-gradient(160deg,#0d1b33 0,#0a1428 50%,#060d1d 100%)}
 .sidebar.hidden{display:none!important}
 .sidebar .shape{opacity:.8}
 .sidebar-inner{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;flex:1}
-.sidebar .app-logo{color:#fff;font-size:24px;line-height:1.15;padding:2px 6px 14px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:12px;white-space:normal}
+.sidebar .app-logo{color:#fff;font-size:30px;line-height:1.15;padding:2px 6px 14px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:12px;white-space:normal}
 .side-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8ec5ff;margin:12px 6px 6px}
 #bizMenu{display:flex;flex-direction:column;gap:6px}
 #bizMenu button{text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8eefc;border-radius:12px;padding:11px 14px;cursor:pointer;font:inherit;font-size:15px;font-weight:600}
@@ -318,7 +318,7 @@ body.logged-in header{display:none}
 .app-footer.hidden{display:none!important}
 .app-footer .credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 7px;position:relative;z-index:2}
 .app-footer .credit-by{font-size:12px;color:#b9c8e8}
-.app-footer .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#00ff00}
+.app-footer .credit-name{font-family:"Dancing Script","Allura",cursive;font-weight:700;font-style:normal;font-size:26px;color:#00ff00}
 #sideScrim{display:none}
 @media(max-width:860px){
   body.logged-in header{display:flex;justify-content:space-between;align-items:center}
