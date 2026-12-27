@@ -201,19 +201,82 @@ body.dark .stat{background:linear-gradient(160deg,#18263c,#101b2c)}
 body.dark .stat b{color:#cfe4ff}
 body.dark .app-hero .credit-name{color:#00ff00}
 @media(max-width:760px){header{justify-content:center;padding:12px 14px}.app-logo{font-size:23px}#headActions{justify-content:center}.app-hero{padding:28px 16px 26px}.app-hero h2{font-size:31px}.app-hero .credit-name{font-size:19px}.app-hero .shape.s3{width:84px;height:84px}.app-hero .shape.s1{width:56px;height:56px}.card{padding:16px}}
+
+/* Full-page template + left sidebar (2026-12-27) */
+body{background:linear-gradient(160deg,#eef4fc 0,#e2ebf7 45%,#d7e4f3 100%);min-height:100vh}
+body.dark{background:linear-gradient(160deg,#0d1b33 0,#0a1428 50%,#060d1d 100%)}
+.app-shell{display:flex;align-items:stretch;min-height:100vh}
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.app-main .wrap{flex:1;width:100%}
+.sidebar{width:266px;flex:none;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;color:#fff;padding:22px 16px 18px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(ellipse at 20% 0,#1d3a73 0,#12275a 42%,#08163a 78%,#050f2c 100%);box-shadow:6px 0 24px rgba(5,15,44,.28);z-index:60}
+.sidebar.hidden{display:none!important}
+.sidebar .shape{opacity:.8}
+.sidebar-inner{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;flex:1}
+.sidebar .app-logo{color:#fff;font-size:24px;line-height:1.15;padding:2px 6px 14px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:12px;white-space:normal}
+.side-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8ec5ff;margin:12px 6px 6px}
+#bizMenu{display:flex;flex-direction:column;gap:6px}
+#bizMenu button{text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8eefc;border-radius:12px;padding:11px 14px;cursor:pointer;font:inherit;font-size:15px;font-weight:600}
+#bizMenu button:hover{border-color:#0b84e3;background:rgba(11,132,227,.22)}
+#bizMenu button.on{background:#0b84e3;border-color:#0b84e3;color:#fff;box-shadow:0 6px 16px rgba(11,132,227,.4)}
+#bizMenu button:disabled{cursor:default;opacity:1}
+.sidebar #nav{display:flex;flex-direction:column;gap:6px;margin:0;background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
+.sidebar #nav button{text-align:left;background:transparent;border:1px solid transparent;color:#dbe7fb;border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;width:100%}
+.sidebar #nav button:hover{border-color:rgba(142,197,255,.55);color:#fff}
+.sidebar #nav button.on{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:8px}
+.sidebar-bottom #headActions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.sidebar-bottom #headActions.hidden{display:none!important}
+.sidebar-bottom .theme-toggle,.sidebar-bottom button.ghost{width:100%;justify-content:center;border-radius:12px;padding:10px 14px;font-weight:700}
+.sidebar-bottom .theme-toggle{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.25)}
+.sidebar-bottom button.ghost{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);color:#fff}
+.sidebar-bottom .logout-btn{background:#0b84e3!important;border-color:#0b84e3!important;color:#fff}
+#menuBtn{display:none;background:#0b84e3;color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font:inherit;font-weight:700}
+body.logged-in header{display:none}
+.app-footer{margin-top:22px;padding:20px 16px 26px;text-align:center;color:#dbe7fb;background:radial-gradient(ellipse at 50% 0,#16305f 0,#0b1e44 60%,#050f2c 100%);position:relative;overflow:hidden}
+.app-footer.hidden{display:none!important}
+.app-footer .credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 7px;position:relative;z-index:2}
+.app-footer .credit-by{font-size:12px;color:#b9c8e8}
+.app-footer .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#00ff00}
+#sideScrim{display:none}
+@media(max-width:860px){
+  body.logged-in header{display:flex;justify-content:space-between;align-items:center}
+  #menuBtn{display:inline-block}
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-105%);transition:transform .25s ease;width:min(300px,86vw)}
+  body.sidebar-open .sidebar{transform:none}
+  #sideScrim{position:fixed;inset:0;background:rgba(4,10,26,.55);z-index:55}
+  body.sidebar-open #sideScrim{display:block}
+  .app-hero h2{font-size:31px}
+}
 </style>
 </head>
 <body>
 <script>try{if(localStorage.getItem('cc_theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 
+<div class="app-shell">
+<aside id="sidebar" class="sidebar hidden" aria-label="Menu">
+  <span class="shape square s1"></span><span class="shape circle s2"></span>
+  <span class="shape ring s3"></span><span class="shape square s4"></span>
+  <span class="shape plus s5"></span><span class="shape circle s7"></span>
+  <div class="sidebar-inner">
+    <div class="app-logo"><span>Popular</span> Administration</div>
+    <div class="side-label">Business</div>
+    <div id="bizMenu"></div>
+    <div class="side-label">Menu</div>
+    <nav id="nav"></nav>
+    <div class="sidebar-bottom">
+      <div id="headActions" class="hidden">
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark / light mode"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span></button>
+        <button class="ghost" onclick="showView('password')">Change password</button>
+        <button class="ghost logout-btn" onclick="doLogout()">Log out</button>
+      </div>
+    </div>
+  </div>
+</aside>
+<div id="sideScrim" onclick="closeSidebar()"></div>
+<div class="app-main">
 <header>
   <div class="app-logo"><span>Popular</span> Administration</div>
-  <div id="headActions" class="hidden">
-    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark / light mode"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span></button>
-    <select id="bizSel" style="width:auto;display:inline-block" onchange="setBusiness(this.value)"></select>
-    <button class="ghost" onclick="showView('password')">Change password</button>
-    <button class="ghost logout-btn" onclick="doLogout()">Log out</button>
-  </div>
+  <button type="button" id="menuBtn" onclick="toggleSidebar()" aria-label="Open menu">&#9776; Menu</button>
 </header>
 <section id="appHero" class="app-hero hidden" aria-label="Welcome">
   <span class="shape square s1"></span><span class="shape circle s2"></span>
@@ -268,7 +331,6 @@ body.dark .app-hero .credit-name{color:#00ff00}
     <noscript><style>.lamp-card{opacity:1!important;transform:none!important;pointer-events:auto!important}</style></noscript>
   </section>
   <div id="main" class="hidden">
-    <nav id="nav"></nav>
     <section id="view-dashboard"></section>
     <section id="view-transactions" class="hidden"></section>
     <section id="view-bookings" class="hidden"></section>
@@ -289,6 +351,12 @@ body.dark .app-hero .credit-name{color:#00ff00}
       <button class="primary" onclick="changePw()">Change password</button>
     </section>
   </div>
+</div>
+<footer id="appFooter" class="app-footer hidden">
+  <span class="shape circle s2"></span><span class="shape plus s6"></span>
+  <div class="credit"><span class="credit-by">Developed by</span> <span class="credit-name">MD Najmul Huda Nobel</span></div>
+</footer>
+</div>
 </div>
 <script>
 var S={token:localStorage.getItem('cc_token')||'',user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[]},view:'dashboard',firstRun:false,editing:{},cache:{}};
@@ -361,7 +429,7 @@ function showAuth(firstRun){
   var ls=$('lampString');if(ls){ls.setAttribute('aria-pressed','false');ls.setAttribute('aria-label','Pull the string to turn the lamp on')}
   var ph=$('pullHint');if(ph)ph.textContent='Pull the string';
   var af=$('authForm'),as=$('authSuccess');if(af)af.style.display='';if(as)as.style.display='none';
-  S.firstRun=!!firstRun;$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('appHero').classList.add('hidden');$('view-auth').classList.remove('hidden');
+  S.firstRun=!!firstRun;document.body.classList.remove('logged-in','sidebar-open');$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('sidebar').classList.add('hidden');$('appFooter').classList.add('hidden');$('appHero').classList.add('hidden');$('view-auth').classList.remove('hidden');
   $('authTitle').textContent=firstRun?'Create Admin account':'Log in';
   $('authBtn').textContent=firstRun?'Create Admin and log in':'Log in';
   $('firstAdminFields').classList.toggle('hidden',!firstRun);
@@ -414,7 +482,7 @@ function enterApp(){
     S.biz=access[0];localStorage.setItem('cc_biz',S.biz);
   }
   $('modeSelect').classList.add('hidden');
-  $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');$('appHero').classList.remove('hidden');
+  document.body.classList.add('logged-in');$('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');$('sidebar').classList.remove('hidden');$('appFooter').classList.remove('hidden');$('appHero').classList.remove('hidden');renderBizSel();
   $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
   var mob=String(S.user.mobile||'');if(/^1[3-9]\d{8}$/.test(mob))mob='0'+mob;$('who').textContent=S.user.name+' - '+mob+' - '+S.user.role;
   buildNav();queueBar();flushQueue();
@@ -437,15 +505,18 @@ function enterApp(){
 function activeBusinesses(){return S.businesses.filter(function(b){return b.active!==false})}
 function renderBizSel(){
   var list=activeBusinesses();
-  $('bizSel').innerHTML=list
-    .map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===S.biz?' selected':'')+'>'+esc(b.name)+'</option>'}).join('');
-  /* One business only: no dropdown at all, nothing else to switch to. */
-  $('bizSel').style.display=list.length>1?'':'none';
+  /* Sidebar business menu: only allowed businesses ever reach here
+     (listBusinesses is filtered server-side). One business only:
+     show just theirs, no switching. */
+  $('bizMenu').innerHTML=list
+    .map(function(b){return '<button type="button" data-biz="'+esc(b.id)+'" class="'+(b.id===S.biz?'on':'')+'"'+(list.length>1?' onclick="setBusiness(\''+esc(b.id)+'\')"':' disabled')+'>'+esc(b.name)+'</button>'}).join('');
 }
+function toggleSidebar(){document.body.classList.toggle('sidebar-open')}
+function closeSidebar(){document.body.classList.remove('sidebar-open')}
 function setBusiness(id){
   if(!canAccessBiz(id))return;
   S.biz=id;localStorage.setItem('cc_biz',id);
-  buildNav();loadDropdowns();
+  renderBizSel();buildNav();loadDropdowns();closeSidebar();
   showView(allowedViews().indexOf(S.view)>=0?S.view:'dashboard');
 }
 function canAccessBiz(id){
@@ -488,7 +559,7 @@ function buildNav(){
 function showView(v){
   if(v!=='password'&&S.user&&allowedViews().indexOf(v)<0)v='dashboard';
   S.view=v;msg('');
-  if($('bizSel'))$('bizSel').style.display=activeBusinesses().length>1?'':'none';
+  closeSidebar();
   VIEWS.concat([['password','']]).forEach(function(x){var el=$('view-'+x[0]);if(el)el.classList.toggle('hidden',x[0]!==v)});
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
   if(v==='dashboard')loadDashboard();
