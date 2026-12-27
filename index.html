@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%231f3864%27/%3E%3Cpath d=%27M10 26 L32 12 L54 26 Z%27 fill=%27none%27 stroke=%27%23e8a33d%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 30 V50 M48 30 V50 M12 52 H52%27 stroke=%27%23e8a33d%27 stroke-width=%273%27 fill=%27none%27/%3E%3Ccircle cx=%2732%27 cy=%2739%27 r=%276%27 fill=%27%23ffd166%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3864;--blue:#2e75b6;--bg:#f2f5f9;--card:#fff;--text:#1c2733;--muted:#66788a;--line:#d9e2ec;--green:#1e7d46;--red:#b3261e;--amber:#9a6a00}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:19px;margin:0}header .who{font-size:13px;opacity:.9}
+header .credit{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:2px;line-height:1.3}
+header .credit-by{font-size:12px;font-weight:normal;font-style:normal;color:#c8d7eb;letter-spacing:normal}
+header .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#ffd166;letter-spacing:normal}
+.wrap{max-width:1150px;margin:0 auto;padding:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{font-size:13px;color:var(--muted)}.stat b{display:block;font-size:22px;color:var(--text);margin-top:4px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;font-size:15px;background:#fff;color:var(--text)}
+textarea{min-height:90px}button.primary{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:11px 18px;cursor:pointer;font-size:15px;margin-top:14px}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer}
+button.danger{background:#fff;border:1px solid var(--red);color:var(--red);border-radius:7px;padding:8px 13px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>*{flex:1;min-width:160px}.row>.narrow{flex:0 1 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.scroll{overflow-x:auto}.msg{padding:11px 14px;border-radius:8px;margin:12px 0;display:none}.msg.err{display:block;background:#fdecea;color:var(--red)}.msg.ok{display:block;background:#e6f4ea;color:var(--green)}.msg.warn{display:block;background:#fff4d6;color:var(--amber)}
+.muted{color:var(--muted);font-size:13px}.in{color:var(--green);font-weight:bold}.out{color:var(--red);font-weight:bold}
+.login{max-width:420px;margin:40px auto}#loadBar{display:none;background:#fff4d6;color:var(--amber);padding:8px 14px;border-radius:8px;margin:12px 0;font-size:14px}#loadBar.on{display:block}button[disabled]{opacity:.6}.hidden{display:none!important}h2{margin:4px 0 10px;font-size:19px}h3{margin:16px 0 6px}
+.badge{display:inline-block;background:#e8eef6;border-radius:12px;padding:2px 9px;font-size:12px}
+.folder{cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--text)}
+.folder:hover{border-color:var(--blue)}
+.folder .fname{font-size:17px;font-weight:bold;color:var(--navy)}
+.folder .fmeta{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* Lamp login (2026-11-20 design user loved) */
+.lamp-room{background:radial-gradient(ellipse at 30% 20%,#232a35 0,#11151c 45%,#07090d 100%);border-radius:14px;margin:14px 0;padding:34px 22px;min-height:560px;overflow:hidden;position:relative}
+.lamp-stage{display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap;position:relative;z-index:2}
+.lamp-wrap{position:relative;width:300px;height:430px;flex:0 1 300px}
+.lamp-beam{position:absolute;left:118px;top:128px;width:340px;height:300px;background:linear-gradient(to bottom,rgba(255,196,86,.55),rgba(255,170,60,.14) 70%,transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
+.lamp-room.on .lamp-beam{opacity:1}
+.lamp-glow{position:absolute;left:78px;top:58px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,110,.85),rgba(255,170,60,.25) 55%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.lamp-room.on .lamp-glow{opacity:1}
+.lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px}
+.lamp-bulb{fill:#3a3f47;transition:fill .5s ease}
+.lamp-room.on .lamp-bulb{fill:#ffd98a}
+#lampString{position:absolute;left:196px;top:118px;width:34px;height:150px;background:transparent;border:0;cursor:pointer;padding:0;z-index:5}
+#lampString:focus-visible{outline:2px solid #ffcf7d;outline-offset:4px;border-radius:8px}
+#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,#c9ced6 0 4px,#7d8592 4px 8px);transition:height .18s ease}
+#lampString:active .string{height:118px}
+#lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3f5f8,#8b939f);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pull-hint{position:absolute;left:150px;top:282px;color:#e8edf4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
+@keyframes hintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.lamp-room.on .pull-hint{opacity:.45;animation:none}
+.dust{position:absolute;border-radius:50%;background:rgba(255,220,160,.75);opacity:0;pointer-events:none}
+.lamp-room.on .dust{animation:dustFloat 5s ease-in-out infinite}
+@keyframes dustFloat{0%{opacity:0;transform:translateY(8px)}35%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
+.lamp-card{background:linear-gradient(180deg,#fffdf7,#fff6e3);border:1px solid #f0dcb2;border-radius:16px;padding:26px 26px 20px;width:380px;max-width:100%;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 60px rgba(255,190,90,.0);opacity:.07;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease;position:relative}
+.lamp-room.on .lamp-card{opacity:1;transform:none;pointer-events:auto;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 70px rgba(255,190,90,.35)}
+.lamp-card .welcome{font-size:27px;font-weight:bold;color:#1f3864;margin:0 0 2px}
+.lamp-card h2{color:#8a5a00;font-size:16px;font-weight:normal;margin:0 0 8px}
+.lamp-card input{border-color:#e3d3ae;background:#fffef9}
+.lamp-card input:focus{outline:2px solid #f2b64f;border-color:#f2b64f}
+.lamp-card button.primary{width:100%;background:linear-gradient(180deg,#f6b73c,#e08f12);color:#2a1a00;font-weight:bold;font-size:16px;padding:13px}
+.lamp-success{display:none;text-align:center;padding:26px 6px}
+.lamp-success .tick{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#1e7d46;color:#fff;font-size:42px;line-height:74px;animation:tickPop .45s ease}
+.lamp-success b{font-size:21px;color:#1e7d46}
+@keyframes tickPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:8px}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
+@media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:19px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="appTitle">Community Center</h1><div class="credit"><span class="credit-by">Developed by</span> <span class="credit-name">MD Najmul Huda Nobel</span></div><div class="who" id="who"></div></div>
+  <div id="headActions" class="hidden">
+    <select id="bizSel" style="width:auto;display:inline-block" onchange="setBusiness(this.value)"></select>
+    <button class="ghost" onclick="showView('password')">Change password</button>
+    <button class="ghost" onclick="doLogout()">Log out</button>
+  </div>
+</header>
+<div class="wrap">
+  <div id="msg" class="msg"></div>
+  <div id="queueBar" class="msg warn"></div><div id="loadBar">Loading...</div>
+  <section id="view-auth" class="lamp-room">
+    <div class="lamp-stage">
+      <div class="lamp-wrap" aria-hidden="false">
+        <div class="lamp-glow"></div><div class="lamp-beam"></div>
+        <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Desk lamp">
+          <ellipse cx="150" cy="404" rx="92" ry="14" fill="#05070a"/>
+          <path d="M78 404 L96 372 L204 372 L222 404 Z" fill="#14181f" stroke="#2b323d"/>
+          <rect x="143" y="196" width="14" height="180" rx="6" fill="#171c24" stroke="#2b323d"/>
+          <path d="M150 210 L150 150" stroke="#171c24" stroke-width="14" stroke-linecap="round"/>
+          <path d="M88 148 L118 58 L182 58 L212 148 Z" fill="#10141b" stroke="#333c49" stroke-width="2"/>
+          <ellipse cx="150" cy="148" rx="62" ry="10" fill="#1b212b"/>
+          <circle class="lamp-bulb" cx="150" cy="150" r="17"/>
+          <rect x="132" y="44" width="36" height="16" rx="6" fill="#171c24" stroke="#2b323d"/>
+        </svg>
+        <span class="dust" style="left:150px;top:210px;width:5px;height:5px"></span>
+        <span class="dust" style="left:205px;top:260px;width:4px;height:4px;animation-delay:1.2s"></span>
+        <span class="dust" style="left:110px;top:290px;width:3px;height:3px;animation-delay:2.1s"></span>
+        <span class="dust" style="left:240px;top:330px;width:4px;height:4px;animation-delay:.6s"></span>
+        <button type="button" id="lampString" aria-label="Pull the string to turn the lamp on" aria-pressed="false" onclick="toggleLamp()"><span class="string"></span><span class="knob"></span></button>
+        <div class="pull-hint" id="pullHint">Pull the string</div>
+      </div>
+      <div class="lamp-card" id="lampCard">
+        <div id="authForm">
+          <div class="welcome">Welcome</div>
+          <h2 id="authTitle">Log in</h2>
+          <div id="firstAdminFields" class="hidden"><label>Your name</label><input id="authName" autocomplete="name"></div>
+          <label>Mobile number</label><input id="authMobile" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX">
+          <label>Password</label><input id="authPass" type="password" autocomplete="current-password">
+          <div id="confirmField" class="hidden"><label>Confirm password</label><input id="authPass2" type="password" autocomplete="new-password"></div>
+          <button class="primary" id="authBtn" onclick="doAuth()">Log in</button>
+          <p class="muted" id="authNote"></p>
+        </div>
+        <div class="lamp-success" id="authSuccess"><div class="tick">&#10003;</div><b>Login Successful</b></div>
+      </div>
+    </div>
+    <noscript><style>.lamp-card{opacity:1!important;transform:none!important;pointer-events:auto!important}</style></noscript>
+  </section>
+  <div id="main" class="hidden">
+    <nav id="nav"></nav>
+    <section id="view-dashboard"></section>
+    <section id="view-transactions" class="hidden"></section>
+    <section id="view-bookings" class="hidden"></section>
+    <section id="view-materials" class="hidden"></section>
+    <section id="view-loans" class="hidden"></section>
+    <section id="view-investments" class="hidden"></section>
+    <section id="view-land" class="hidden"></section>
+    <section id="view-documents" class="hidden"></section>
+    <section id="view-reports" class="hidden"></section>
+    <section id="view-database" class="hidden"></section>
+    <section id="view-users" class="hidden"></section>
+    <section id="view-settings" class="hidden"></section>
+    <section id="view-password" class="card hidden">
+      <h2>Change password</h2>
+      <label>Current password</label><input id="pwCur" type="password">
+      <label>New password (at least 6 characters)</label><input id="pwNew" type="password">
+      <label>Confirm new password</label><input id="pwNew2" type="password">
+      <button class="primary" onclick="changePw()">Change password</button>
+    </section>
+  </div>
+</div>
+<script>
+var S={token:localStorage.getItem('cc_token')||'',user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[]},view:'dashboard',firstRun:false,editing:{},cache:{}};
+function $(id){return document.getElementById(id)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){n=Number(n)||0;return (S.settings.currencyLabel||'Tk')+' '+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)})}
+function msg(text,kind){var m=$('msg');m.textContent=text||'';m.className='msg '+(text?(kind||'ok'):'');if(text)window.scrollTo(0,0)}
+function deviceId(){var d=localStorage.getItem('cc_device');if(!d){d=uuid();localStorage.setItem('cc_device',d)}return d}
+var _inflight=0;
+function loadBar(){var b=$('loadBar');if(b)b.className=_inflight>0?'on':''}
+/* Static-hosting transport: same backend, called over fetch so the page opens on any phone/browser.
+   text/plain avoids a CORS preflight; Apps Script doPost parses the
+   JSON body {action,token,payload} and replies {ok,data} or
+   {ok:false,code,error}. Redirects are followed by fetch by default. */
+var API_URL='https://script.google.com/macros/s/AKfycby-ZhbVZsP33L_BiNxaUliFuZmT42LrdoLjKPpm7XNiX5kUrdZylcK5qmEUj-HI6Wej/exec';
+function api(action,payload){
+  payload=payload||{};payload.deviceId=deviceId();
+  _inflight++;loadBar();
+  function done(){_inflight--;loadBar()}
+  return fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:action,token:S.token,payload:payload}),
+    redirect:'follow'
+  }).then(function(res){
+    return res.text().then(function(text){
+      var r;try{r=JSON.parse(text)}catch(e){done();throw new Error('Bad server reply')}
+      done();
+      if(r.ok)return r.data;
+      var err=new Error(r.error||'Server error');err.code=r.code;throw err;
+    });
+  }).catch(function(e){
+    if(e&&e.code)throw e; /* server error already handled above */
+    if(e&&e.message==='Bad server reply')throw e;
+    done();
+    var err=new Error(e&&e.message?e.message:'Network error');err.network=true;throw err;
+  });
+}
+function fail(e){
+  if(e.code==='SESSION_EXPIRED'||e.code==='NO_TOKEN'||e.code==='DISABLED'){localStorage.removeItem('cc_token');S.token='';showAuth(false)}
+  msg(e.message||String(e),'err');
+}
+function queue(){try{return JSON.parse(localStorage.getItem('cc_queue')||'[]')}catch(e){return[]}}
+function setQueue(q){localStorage.setItem('cc_queue',JSON.stringify(q));queueBar()}
+function queueBar(){var n=queue().length,b=$('queueBar');b.className='msg '+(n?'warn':'');b.textContent=n?(n+' entr'+(n==1?'y':'ies')+' waiting for internet - will send automatically.'):''}
+function flushQueue(){
+  if(!S.token||!navigator.onLine)return;
+  var q=queue();if(!q.length)return;
+  api('upsertTransaction',q[0]).then(function(){q.shift();setQueue(q);msg('Waiting entry sent.');flushQueue();if(S.view==='transactions')loadTransactions()})
+    .catch(function(e){if(!e.network){q.shift();setQueue(q);msg('A waiting entry was rejected: '+e.message,'err');flushQueue()}});
+}
+window.addEventListener('online',flushQueue);
+function toggleLamp(){
+  var room=$('view-auth'),on=room.classList.toggle('on'),btn=$('lampString');
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  btn.setAttribute('aria-label',on?'Pull the string to turn the lamp off':'Pull the string to turn the lamp on');
+  $('pullHint').textContent=on?'Pull again to turn off':'Pull the string';
+  if(on){var f=S.firstRun?$('authName'):$('authMobile');if(f)setTimeout(function(){f.focus()},350)}
+}
+function showAuth(firstRun){
+  var room=$('view-auth');if(room)room.classList.remove('on');
+  var ls=$('lampString');if(ls){ls.setAttribute('aria-pressed','false');ls.setAttribute('aria-label','Pull the string to turn the lamp on')}
+  var ph=$('pullHint');if(ph)ph.textContent='Pull the string';
+  var af=$('authForm'),as=$('authSuccess');if(af)af.style.display='';if(as)as.style.display='none';
+  S.firstRun=!!firstRun;$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('view-auth').classList.remove('hidden');
+  $('authTitle').textContent=firstRun?'Create Admin account':'Log in';
+  $('authBtn').textContent=firstRun?'Create Admin and log in':'Log in';
+  $('firstAdminFields').classList.toggle('hidden',!firstRun);
+  $('confirmField').classList.toggle('hidden',!firstRun);
+  $('authNote').textContent=firstRun?'First time setup: this account will be the Admin.':'Use the mobile number and password given by Admin.';
+}
+function doAuth(){
+  var mobile=$('authMobile').value.trim(),pass=$('authPass').value;
+  if(S.firstRun&&pass!==$('authPass2').value){msg('Passwords do not match.','err');return}
+  var payload={mobile:mobile,password:pass};if(S.firstRun)payload.name=$('authName').value.trim();
+  var btn=$('authBtn');btn.disabled=true;btn.textContent='Please wait...';
+  api(S.firstRun?'createFirstAdmin':'login',payload).then(function(r){
+    S.token=r.token;S.user=r.user;S.settings=r.settings||{};
+    localStorage.setItem('cc_token',S.token);localStorage.setItem('cc_user',JSON.stringify(r.user));
+    var af=$('authForm'),as=$('authSuccess');
+    if(af&&as){af.style.display='none';as.style.display='block';setTimeout(enterApp,950)}else enterApp();
+  }).catch(function(e){btn.disabled=false;btn.textContent=S.firstRun?'Create Admin and log in':'Log in';fail(e)});
+}
+function doLogout(){api('logout',{}).catch(function(){}).then(function(){localStorage.removeItem('cc_token');S.token='';S.user=null;showAuth(false);msg('Logged out.')})}
+function changePw(){
+  if($('pwNew').value!==$('pwNew2').value){msg('New passwords do not match.','err');return}
+  api('changePassword',{currentPassword:$('pwCur').value,newPassword:$('pwNew').value})
+    .then(function(){msg('Password changed.');showView('dashboard')}).catch(fail);
+}
+function enterApp(){
+  $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');
+  $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
+  $('who').textContent=S.user.name+' - '+S.user.mobile+' - '+S.user.role;
+  buildNav();queueBar();flushQueue();
+  showView('dashboard'); /* show page at once, fill in when data arrives */
+  var bizAtStart=S.biz;
+  Promise.all([
+    api('listBusinesses',{includeInactive:S.user.role==='admin'}),
+    loadDropdowns()
+  ]).then(function(res){
+    S.businesses=res[0]||[];
+    if(!S.businesses.some(function(b){return b.id===S.biz&&b.active!==false})){
+      var first=S.businesses.filter(function(b){return b.active!==false})[0];S.biz=first?first.id:'community-center';
+    }
+    renderBizSel();
+    if(S.biz!==bizAtStart){loadDropdowns();if(S.view==='dashboard')loadDashboard()}
+    else if(S.view==='dashboard')loadDashboard(); /* refresh title/balance label */
+  }).catch(fail);
+}
+function renderBizSel(){
+  $('bizSel').innerHTML=S.businesses.filter(function(b){return b.active!==false})
+    .map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===S.biz?' selected':'')+'>'+esc(b.name)+'</option>'}).join('');
+}
+function setBusiness(id){S.biz=id;localStorage.setItem('cc_biz',id);loadDropdowns();showView(S.view)}
+function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
+function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
+var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
+function buildNav(){
+  $('nav').innerHTML=VIEWS.filter(function(v){
+    if((v[0]==='users'||v[0]==='settings')&&S.user.role!=='admin')return false;
+    if(v[0]==='database'&&S.user.role!=='admin'&&S.user.role!=='manager')return false;
+    return true;
+  }).map(function(v){return '<button data-v="'+v[0]+'" onclick="showView(\''+v[0]+'\')">'+v[1]+'</button>'}).join('');
+}
+function showView(v){
+  S.view=v;msg('');
+  if($('bizSel'))$('bizSel').style.display=(v==='land'?'none':'');
+  VIEWS.concat([['password','']]).forEach(function(x){var el=$('view-'+x[0]);if(el)el.classList.toggle('hidden',x[0]!==v)});
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  if(v==='dashboard')loadDashboard();
+  else if(v==='transactions')renderTx();
+  else if(v==='bookings')renderEntity('bookings');
+  else if(v==='materials')renderEntity('materials');
+  else if(v==='loans')renderEntity('loans');
+  else if(v==='investments')renderEntity('investments');
+  else if(v==='land')renderLand();
+  else if(v==='documents')renderDocs();
+  else if(v==='reports')renderReports();
+  else if(v==='database')renderDatabase();
+  else if(v==='users')renderUsers();
+  else if(v==='settings')renderSettings();
+}
+function staffNote(){return S.user.role==='staff'?'<p class="muted">Staff can add entries and edit/delete only their own entries from today.</p>':''}
+function opts(list,val){return list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
+/* ---- Dashboard ---- */
+function loadDashboard(){
+  var el=$('view-dashboard');el.innerHTML='<div class="card">Loading...</div>';
+  api('dashboard',{businessId:S.biz}).then(function(d){
+    var fin=S.biz==='sirs-finance';
+    var partners=Object.keys(d.partnerTotals||{}).map(function(k){
+      return '<tr><td>'+esc(k)+'</td><td>'+money(d.partnerTotals[k])+'</td></tr>'}).join('');
+    var recent=(d.recentTransactions||[]).map(txRow).join('');
+    var bookings=(d.upcomingBookings||[]).map(function(b){
+      return '<tr><td>'+esc(b.eventDate)+'</td><td>'+esc(b.customerName)+'</td><td>'+esc(b.hall)+'</td><td>'+money(b.dueAmount)+'</td></tr>'}).join('');
+    el.innerHTML='<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
+      '<div class="grid">'+
+      stat(fin?'Balance remaining':'Total cash balance',money(d.totalCashBalance))+
+      stat(fin?'Total In (Sir gave)':'Total income',money(d.totalIncome))+
+      stat(fin?'Total Out (spent)':'Total expense',money(d.totalExpense))+
+      stat('This month '+(fin?'In':'income'),money(d.monthIncome))+
+      stat('This month '+(fin?'Out':'expense'),money(d.monthExpense))+
+      '</div></div>'+
+      (partners?'<div class="card"><h3>'+(fin?'Received by':'Partner totals')+'</h3><div class="scroll"><table><tr><th>Name</th><th>Net</th></tr>'+partners+'</table></div></div>':'')+
+      '<div class="card"><h3>Recent transactions</h3><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+(recent||'<tr><td colspan="6" class="muted">No entries yet.</td></tr>')+'</table></div></div>'+
+      (bookings?'<div class="card"><h3>Upcoming bookings</h3><div class="scroll"><table><tr><th>Date</th><th>Customer</th><th>Hall</th><th>Due</th></tr>'+bookings+'</table></div></div>':'');
+  }).catch(fail);
+}
+function stat(label,val){return '<div class="stat">'+esc(label)+'<b>'+esc(val)+'</b></div>'}
+function txTypeAmt(r){
+  var deb=Number(r['Debited'])||0,cred=Number(r['Credited'])||0;
+  var debitIs=S.settings.debitIs||'expense';
+  if(deb>0)return{type:debitIs,amount:deb};
+  return{type:debitIs==='expense'?'income':'expense',amount:cred};
+}
+function txRow(r){
+  var ta=txTypeAmt(r),fin=S.biz==='sirs-finance';
+  var label=ta.type==='income'?(fin?'In':'Income'):(fin?'Out':'Expense');
+  return '<tr><td>'+esc(r['Date'])+'</td><td>'+esc(r['Description'])+
+    (r['Notes']?'<div class="muted">'+esc(r['Notes'])+'</div>':'')+
+    '</td><td>'+esc(r['Category'])+(r['Sub Category']?' / '+esc(r['Sub Category']):'')+
+    (r['Partner']?'<div class="muted">'+esc(r['Partner'])+'</div>':'')+
+    '</td><td class="'+(ta.type==='income'?'in':'out')+'">'+label+'<br>'+money(ta.amount)+
+    '</td><td>'+money(r['Total cash balance'])+'</td>'+
+    '<td><button class="ghost" onclick="editTx(\''+esc(r.id)+'\')">Edit</button></td></tr>';
+}
+
+/* ---- Transactions ---- */
+function renderTx(){
+  var fin=S.biz==='sirs-finance';
+  $('view-transactions').innerHTML=
+  '<div class="card"><h2>'+(fin?"Sir's Finance":'Transactions')+' - '+esc(bizName())+'</h2>'+staffNote()+
+  '<div class="row"><div><label>Type</label><select id="txType"><option value="expense">'+(fin?'Out (spent)':'Expense')+'</option><option value="income">'+(fin?'In (Sir gave)':'Income')+'</option></select></div>'+
+  '<div><label>Date</label><input id="txDate" type="date" value="'+today()+'"></div>'+
+  '<div><label>Amount</label><input id="txAmount" inputmode="decimal" placeholder="0"></div></div>'+
+  '<div class="row"><div><label>Description</label><select id="txDescSel" onchange="otherToggle(\'txDesc\')"><option value="">Select...</option>'+opts(S.dropdowns.descriptions||[])+'<option value="__other">Other (type below)</option></select><input id="txDesc" placeholder="Description" style="margin-top:6px"></div>'+
+  '<div><label>Category</label><select id="txCatSel" onchange="catChanged()"><option value="">Select...</option>'+opts(S.dropdowns.categories||[])+'<option value="__other">Other (type below)</option></select><input id="txCat" placeholder="Category" style="margin-top:6px"></div>'+
+  '<div><label>Sub category</label><select id="txSubSel" onchange="otherToggle(\'txSub\')"><option value="">Select...</option><option value="__other">Other (type below)</option></select><input id="txSub" placeholder="Sub category" style="margin-top:6px"></div></div>'+
+  '<div class="row"><div><label>'+(fin?'Received by':'Partner')+'</label><select id="txPartnerSel" onchange="otherToggle(\'txPartner\')"><option value="">Select...</option>'+opts(S.dropdowns.partners||[])+'<option value="__other">Other (type below)</option></select><input id="txPartner" placeholder="'+(fin?'Received by':'Partner')+'" style="margin-top:6px"></div>'+
+  '<div><label>Quantity</label><input id="txQty" inputmode="decimal"></div>'+
+  '<div><label>Feature</label><input id="txFeature"></div>'+
+  '<div><label>Features</label><input id="txFeatures"></div></div>'+
+  '<label>'+(fin?'Purpose / Notes':'Notes')+'</label><input id="txNotes">'+
+  '<button class="primary" id="txSave" onclick="saveTx()">Save entry</button> '+
+  '<button class="ghost hidden" id="txCancel" onclick="renderTx()">Cancel edit</button></div>'+
+  '<div class="card"><div class="row"><div><label>Search</label><input id="txSearch" placeholder="Description, category, notes"></div>'+
+  '<div><label>Month (yyyy-mm)</label><input id="txMonth" placeholder="2026-12"></div>'+
+  '<div class="narrow"><button class="primary" onclick="loadTransactions()">Search</button></div></div>'+
+  '<div id="txList" style="margin-top:12px">Loading...</div></div>';
+  S.editing.tx=null;loadTransactions();
+}
+function otherToggle(id){
+  var sel=$(id+'Sel');if(sel&&sel.value&&sel.value!=='__other')$(id).value=sel.value;
+  else if(sel&&sel.value==='__other')$(id).focus();
+}
+function catChanged(){
+  otherToggle('txCat');
+  var subs=(S.dropdowns.subCategories||{})[$('txCat').value]||[];
+  $('txSubSel').innerHTML='<option value="">Select...</option>'+opts(subs)+'<option value="__other">Other (type below)</option>';
+}
+function loadTransactions(){
+  var p={businessId:S.biz,limit:200};
+  if($('txSearch')&&$('txSearch').value.trim())p.search=$('txSearch').value.trim();
+  if($('txMonth')&&$('txMonth').value.trim())p.month=$('txMonth').value.trim();
+  api('listTransactions',p).then(function(r){
+    S.cache.tx={};(r.items||[]).forEach(function(x){S.cache.tx[x.id]=x});
+    $('txList').innerHTML='<p class="muted">'+r.total+' entries</p><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+
+      ((r.items||[]).map(function(x){
+        return txRow(x).replace('</td></tr>',' <button class="danger" onclick="delTx(\''+esc(x.id)+'\')">Delete</button></td></tr>');
+      }).join('')||'<tr><td colspan="6" class="muted">No entries.</td></tr>')+'</table></div>';
+  }).catch(fail);
+}
+function editTx(id){
+  var r=(S.cache.tx||{})[id];
+  if(!r){showView('transactions');return}
+  if(S.view!=='transactions')renderTx();
+  setTimeout(function(){
+    var ta=txTypeAmt(r);S.editing.tx=r;
+    $('txType').value=ta.type;$('txDate').value=String(r['Date']).slice(0,10);
+    $('txAmount').value=ta.amount;$('txDesc').value=r['Description']||'';
+    $('txCat').value=r['Category']||'';catChanged();$('txCat').value=r['Category']||'';
+    $('txSub').value=r['Sub Category']||'';$('txPartner').value=r['Partner']||'';
+    $('txQty').value=r['Quantity']==null?'':r['Quantity'];$('txFeature').value=r['Feature']||'';
+    $('txFeatures').value=r['Features']||'';$('txNotes').value=r['Notes']||'';
+    $('txSave').textContent='Save changes';$('txCancel').classList.remove('hidden');
+    window.scrollTo(0,0);
+  },50);
+}
+function saveTx(){
+  var amount=Number(String($('txAmount').value).replace(/,/g,''))||0;
+  if(amount<=0){msg('Enter an amount.','err');return}
+  if(!$('txDesc').value.trim()){msg('Enter a description.','err');return}
+  var ed=S.editing.tx;
+  var p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined,businessId:S.biz,
+    type:$('txType').value,date:$('txDate').value,amount:amount,
+    description:$('txDesc').value.trim(),category:$('txCat').value.trim(),
+    subCategory:$('txSub').value.trim(),partner:$('txPartner').value.trim(),
+    quantity:$('txQty').value,feature:$('txFeature').value.trim(),
+    features:$('txFeatures').value.trim(),notes:$('txNotes').value.trim()};
+  if(!navigator.onLine&&!ed){
+    var q=queue();q.push(p);setQueue(q);msg('No internet - entry saved on this device and will send automatically.','warn');renderTx();return;
+  }
+  api('upsertTransaction',p).then(function(r){
+    if(r.conflict){msg('Someone else changed this entry. List reloaded - please check and edit again.','warn');loadTransactions();return}
+    msg('Entry saved.');renderTx();
+  }).catch(function(e){
+    if(e.network&&!ed){var q=queue();q.push(p);setQueue(q);msg('Could not reach server - entry waiting on this device.','warn');renderTx()}
+    else fail(e);
+  });
+}
+function delTx(id){
+  if(!confirm('Delete this entry?'))return;
+  api('deleteTransaction',{id:id}).then(function(){msg('Deleted.');loadTransactions()}).catch(fail);
+}
+/* ---- Generic entities: bookings/materials/loans/investments ---- */
+var ENT={
+ bookings:{title:'Bookings',list:'listBookings',upsert:'upsertBooking',del:'deleteBooking',
+  fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date','date'],['startTime','Start time','time'],['endTime','End time','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
+  cols:[['eventDate','Date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['dueAmount','Due','money'],['status','Status']]},
+ materials:{title:'Materials',list:'listMaterials',upsert:'upsertMaterial',del:'deleteMaterial',
+  fields:[['item','Item','text'],['quantity','Quantity','number'],['unit','Unit','text'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
+  cols:[['date','Date'],['item','Item'],['quantity','Qty'],['unit','Unit'],['unitPrice','Unit price','money'],['totalPrice','Total','money'],['supplier','Supplier']]},
+ loans:{title:'Loans',list:'listLoans',upsert:'upsertLoan',del:'deleteLoan',
+  fields:[['lender','Lender','text'],['amount','Amount','number'],['interestRate','Interest rate %','number'],['startDate','Start date','date'],['dueDate','Due date','date'],['paidAmount','Paid amount','number'],['status','Status','select',['Running','Paid','Overdue']],['notes','Notes','text']],
+  cols:[['lender','Lender'],['amount','Amount','money'],['paidAmount','Paid','money'],['dueAmount','Due','money'],['dueDate','Due date'],['status','Status']]},
+ investments:{title:'Investments',list:'listInvestments',upsert:'upsertInvestment',del:'deleteInvestment',
+  fields:[['partner','Partner','text'],['amount','Amount','number'],['date','Date','date'],['notes','Notes','text']],
+  cols:[['date','Date'],['partner','Partner'],['amount','Amount','money'],['notes','Notes']]}
+};
+function fieldHtml(prefix,f,val){
+  var id=prefix+'_'+f[0];
+  if(f[2]==='select')return '<div><label>'+f[1]+'</label><select id="'+id+'">'+opts(f[3],val||f[3][0])+'</select></div>';
+  return '<div><label>'+f[1]+'</label><input id="'+id+'" type="'+f[2]+'" value="'+esc(val==null?'':val)+'"></div>';
+}
+function renderEntity(key){
+  var c=ENT[key],ed=S.editing[key];
+  $('view-'+key).innerHTML='<div class="card"><h2>'+c.title+'</h2>'+staffNote()+
+    '<div class="row">'+c.fields.map(function(f){
+      var v=ed?ed[f[0]]:(f[2]==='date'?today():'');
+      return fieldHtml(key,f,v)}).join('')+'</div>'+
+    '<button class="primary" onclick="saveEntity(\''+key+'\')">'+(ed?'Save changes':'Add')+'</button> '+
+    (ed?'<button class="ghost" onclick="S.editing.'+key+'=null;renderEntity(\''+key+'\')">Cancel edit</button>':'')+
+    '</div><div class="card"><div class="row"><div><label>Search</label><input id="'+key+'Search"></div>'+
+    '<div class="narrow"><button class="primary" onclick="loadEntity(\''+key+'\')">Search</button></div></div>'+
+    '<div id="'+key+'List" style="margin-top:12px">Loading...</div></div>';
+  loadEntity(key);
+}
+function loadEntity(key){
+  var c=ENT[key],p={limit:200};
+  var s=$(key+'Search');if(s&&s.value.trim())p.search=s.value.trim();
+  api(c.list,p).then(function(r){
+    S.cache[key]={};(r.items||[]).forEach(function(x){S.cache[key][x.id]=x});
+    $(key+'List').innerHTML='<p class="muted">'+r.total+' records</p><div class="scroll"><table><tr>'+
+      c.cols.map(function(col){return '<th>'+col[1]+'</th>'}).join('')+'<th></th></tr>'+
+      ((r.items||[]).map(function(x){
+        return '<tr>'+c.cols.map(function(col){
+          return '<td>'+(col[2]==='money'?money(x[col[0]]):esc(x[col[0]]))+'</td>'}).join('')+
+          '<td><button class="ghost" onclick="editEntity(\''+key+'\',\''+esc(x.id)+'\')">Edit</button> '+
+          '<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button></td></tr>';
+      }).join('')||'<tr><td class="muted">No records.</td></tr>')+'</table></div>';
+  }).catch(fail);
+}
+function editEntity(key,id){S.editing[key]=(S.cache[key]||{})[id]||null;renderEntity(key);window.scrollTo(0,0)}
+function saveEntity(key){
+  var c=ENT[key],ed=S.editing[key],p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined};
+  c.fields.forEach(function(f){
+    var v=$(key+'_'+f[0]).value;
+    p[f[0]]=f[2]==='number'?(Number(v)||0):v;
+  });
+  api(c.upsert,p).then(function(r){
+    if(r.conflict){msg('Someone else changed this record. Reloaded - please check.','warn')}
+    else msg('Saved.');
+    S.editing[key]=null;renderEntity(key);
+  }).catch(fail);
+}
+function delEntity(key,id){
+  if(!confirm('Delete this record?'))return;
+  api(ENT[key].del,{id:id}).then(function(){msg('Deleted.');loadEntity(key)}).catch(fail);
+}
+
+/* ---- Land File (separate section, independent of business switcher) ---- */
+var LAND_STATUS=['Owned','Bought','Pending','Mutation pending','Sold'];
+var LAND={items:[],total:0,docs:[],uploadFor:''};
+function renderLand(){
+  var ed=S.editing.land;
+  var fields=[['dagNo','Dag No.','text'],['mouza','Mouza','text'],['areaDecimal','Area (Decimal)','number'],['owner','Owner','text'],['deedNo','Deed No.','text'],['deedDate','Deed date','date'],['status','Status','select',LAND_STATUS],['notes','Notes','text']];
+  $('view-land').innerHTML=
+    '<div class="card"><h2>&#128193; Land File</h2>'+
+    '<p class="muted">All land and property records in one separate place - dag, deed, area and land documents. This section does not depend on the business selected above.</p>'+
+    staffNote()+'<div id="landSummary">Loading...</div></div>'+
+    '<div class="card"><h3>'+(ed?'Edit land record':'Add land record')+'</h3>'+
+    '<div class="row">'+fields.map(function(f){return fieldHtml('land',f,ed?ed[f[0]]:'')}).join('')+'</div>'+
+    '<button class="primary" onclick="saveLand()">'+(ed?'Save changes':'Add land record')+'</button> '+
+    (ed?'<button class="ghost" onclick="S.editing.land=null;renderLand()">Cancel edit</button>':'')+
+    '</div><div class="card"><div class="row">'+
+    '<div><label>Search (dag, mouza, owner, deed)</label><input id="landSearch" oninput="renderLandTable()"></div>'+
+    '<div><label>Status</label><select id="landStatusFilter" onchange="renderLandTable()"><option value="">All status</option>'+opts(LAND_STATUS,'')+'</select></div>'+
+    '<div class="narrow"><button class="ghost" onclick="exportLandCsv()">Export CSV</button></div></div>'+
+    '<div id="landList" style="margin-top:12px">Loading...</div></div>'+
+    '<div class="card"><h3>Land documents</h3>'+
+    '<p class="muted">Deeds and land papers. Use "Upload doc" on a record to attach a document to that dag, or upload a general land document here.</p>'+
+    '<div class="row"><div><label>File</label><input id="landDocFile" type="file"></div>'+
+    '<div class="narrow"><button class="primary" onclick="uploadLandDoc()">Upload document</button></div></div>'+
+    '<input id="landRowDocFile" type="file" class="hidden" onchange="landRowDocChosen(this)">'+
+    '<div id="landDocList" style="margin-top:12px">Loading...</div></div>';
+  loadLand();loadLandDocs();
+}
+function loadLand(){
+  api('listLand',{businessId:'land-property',limit:500}).then(function(r){
+    LAND.items=r.items||[];LAND.total=r.total||LAND.items.length;
+    S.cache.land={};LAND.items.forEach(function(x){S.cache.land[x.id]=x});
+    renderLandSummary();renderLandTable();renderLandDocs();
+  }).catch(fail);
+}
+function renderLandSummary(){
+  var el=$('landSummary');if(!el)return;
+  var totalArea=0,counts={};
+  LAND_STATUS.forEach(function(st){counts[st]=0});
+  LAND.items.forEach(function(x){
+    totalArea+=Number(x.areaDecimal)||0;
+    if(counts.hasOwnProperty(x.status))counts[x.status]++;
+  });
+  var cards=[['Total records',LAND.total],['Total area',totalArea.toLocaleString('en-IN')+' Decimal']]
+    .concat(LAND_STATUS.map(function(st){return [st,counts[st]]}));
+  el.innerHTML='<div class="grid">'+cards.map(function(c){
+    return '<div class="stat">'+esc(c[0])+'<b>'+esc(c[1])+'</b></div>'}).join('')+'</div>'+
+    (LAND.total>LAND.items.length?'<p class="muted">Showing first '+LAND.items.length+' of '+LAND.total+' records in summary, table and export.</p>':'');
+}
+function landFiltered(){
+  var q=($('landSearch')?$('landSearch').value:'').trim().toLowerCase();
+  var st=$('landStatusFilter')?$('landStatusFilter').value:'';
+  return LAND.items.filter(function(x){
+    if(st&&x.status!==st)return false;
+    if(!q)return true;
+    return [x.dagNo,x.mouza,x.owner,x.deedNo,x.status,x.notes].join(' ').toLowerCase().indexOf(q)>=0;
+  });
+}
+function landDocCount(id){
+  return LAND.docs.filter(function(d){return d.linkedType==='land'&&d.linkedId===id}).length;
+}
+function renderLandTable(){
+  var el=$('landList');if(!el)return;
+  var rows=landFiltered();
+  el.innerHTML='<p class="muted">'+rows.length+' of '+LAND.total+' records</p>'+
+    '<div class="scroll"><table><tr><th>Dag No.</th><th>Mouza</th><th>Area (Decimal)</th><th>Owner</th><th>Deed No.</th><th>Deed date</th><th>Status</th><th>Notes</th><th>Documents</th><th></th></tr>'+
+    (rows.map(function(x){
+      var n=landDocCount(x.id);
+      return '<tr><td>'+esc(x.dagNo)+'</td><td>'+esc(x.mouza)+'</td><td>'+esc(x.areaDecimal)+'</td><td>'+esc(x.owner)+'</td><td>'+esc(x.deedNo)+'</td><td>'+esc(x.deedDate)+'</td><td><span class="badge">'+esc(x.status)+'</span></td><td>'+esc(x.notes)+'</td>'+
+      '<td>'+(n?n+' file'+(n>1?'s':''):'-')+'</td>'+
+      '<td><button class="ghost" onclick="S.editing.land=S.cache.land[\''+esc(x.id)+'\'];renderLand();window.scrollTo(0,0)">Edit</button> '+
+      '<button class="ghost" onclick="pickLandDoc(\''+esc(x.id)+'\')">Upload doc</button> '+
+      '<button class="danger" onclick="delLand(\''+esc(x.id)+'\')">Delete</button></td></tr>';
+    }).join('')||'<tr><td colspan="10" class="muted">No land records match.</td></tr>')+'</table></div>';
+}
+function exportLandCsv(){
+  var cols=['dagNo','mouza','areaDecimal','owner','deedNo','deedDate','status','notes'];
+  var head=['Dag No.','Mouza','Area (Decimal)','Owner','Deed No.','Deed date','Status','Notes'];
+  var lines=[head.map(csvCell).join(',')];
+  landFiltered().forEach(function(x){lines.push(cols.map(function(c){return csvCell(x[c])}).join(','))});
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='Land-File.csv';document.body.appendChild(a);a.click();a.remove();
+  msg('Land File CSV downloaded ('+landFiltered().length+' records).');
+}
+function saveLand(){
+  var ed=S.editing.land;
+  var p={id:ed?ed.id:uuid(),version:ed?ed.version:undefined,businessId:'land-property',
+    dagNo:$('land_dagNo').value.trim(),mouza:$('land_mouza').value.trim(),
+    areaDecimal:Number($('land_areaDecimal').value)||0,owner:$('land_owner').value.trim(),
+    deedNo:$('land_deedNo').value.trim(),deedDate:$('land_deedDate').value,
+    status:$('land_status').value,notes:$('land_notes').value.trim()};
+  api('upsertLand',p).then(function(r){
+    if(r.conflict)msg('Someone else changed this record. Reloaded.','warn');else msg('Land record saved.');
+    S.editing.land=null;renderLand();
+  }).catch(fail);
+}
+function delLand(id){
+  if(!confirm('Delete this land record?'))return;
+  api('deleteLand',{id:id}).then(function(){msg('Deleted.');loadLand()}).catch(fail);
+}
+function loadLandDocs(){
+  api('listDocuments',{limit:500}).then(function(r){
+    LAND.docs=(r.items||[]).filter(function(d){
+      return d.linkedType==='land'||String(d.folderName||'').toLowerCase().indexOf('land')>=0;
+    });
+    renderLandDocs();renderLandTable();
+  }).catch(fail);
+}
+function renderLandDocs(){
+  var el=$('landDocList');if(!el)return;
+  el.innerHTML='<p class="muted">'+LAND.docs.length+' land documents</p>'+
+    '<div class="scroll"><table><tr><th>File</th><th>Linked record</th><th>Folder</th></tr>'+
+    (LAND.docs.map(function(d){
+      var rec=(S.cache.land||{})[d.linkedId];
+      var linked=rec?('Dag '+rec.dagNo+(rec.mouza?' - '+rec.mouza:'')):(d.linkedId||'General land document');
+      return '<tr><td><a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.fileName)+'</a></td><td>'+esc(linked)+'</td><td>'+esc(d.folderName)+'</td></tr>';
+    }).join('')||'<tr><td colspan="3" class="muted">No land documents yet.</td></tr>')+'</table></div>';
+}
+function pickLandDoc(id){LAND.uploadFor=id;$('landRowDocFile').click()}
+function landRowDocChosen(input){
+  if(input.files.length)sendLandDoc(input.files[0],LAND.uploadFor);
+  input.value='';
+}
+function uploadLandDoc(){
+  var input=$('landDocFile');
+  if(!input.files.length){msg('Choose a file first.','err');return}
+  sendLandDoc(input.files[0],'');
+}
+function sendLandDoc(file,linkedId){
+  if(file.size>20*1024*1024){msg('File is too large (max about 20 MB).','err');return}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var base64=String(reader.result).split(',')[1]||'';
+    msg('Uploading...','warn');
+    api('uploadDocument',{id:uuid(),fileName:file.name,mimeType:file.type,
+      base64:base64,folderName:'Land File',linkedType:'land',linkedId:linkedId||''})
+      .then(function(){msg('Land document uploaded.');loadLandDocs()}).catch(fail);
+  };
+  reader.readAsDataURL(file);
+}
+/* ---- Documents ---- */
+function renderDocs(){
+  var canFolder=S.user.role==='admin'||S.user.role==='manager';
+  $('view-documents').innerHTML='<div class="card"><h2>Documents</h2>'+staffNote()+
+    '<div class="row"><div><label>File</label><input id="docFile" type="file"></div>'+
+    '<div><label>Folder</label><select id="docFolder"><option>Documents</option></select></div>'+
+    '<div><label>Linked to (optional, e.g. Land dag 528)</label><input id="docLinked"></div></div>'+
+    '<button class="primary" onclick="uploadDoc()">Upload</button>'+
+    (canFolder?'<h3>New folder</h3><div class="row"><div><input id="newFolder" placeholder="Folder name"></div><div class="narrow"><button class="ghost" onclick="makeFolder()">Create folder</button></div></div>':'')+
+    '</div><div class="card"><div id="docList">Loading...</div></div>';
+  loadFolders();loadDocs();
+}
+function loadFolders(){
+  api('listFolders',{}).then(function(r){
+    var folders=r.folders||[];if(folders.indexOf('Documents')<0)folders.unshift('Documents');
+    S.cache.folders=folders;
+    if($('docFolder'))$('docFolder').innerHTML=opts(folders,'Documents');
+  }).catch(function(){});
+}
+function makeFolder(){
+  var name=$('newFolder').value.trim();if(!name)return;
+  api('createFolder',{folderName:name}).then(function(){msg('Folder created.');renderDocs()}).catch(fail);
+}
+function uploadDoc(){
+  var input=$('docFile');if(!input.files.length){msg('Choose a file first.','err');return}
+  var file=input.files[0];
+  if(file.size>20*1024*1024){msg('File is too large (max about 20 MB).','err');return}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var base64=String(reader.result).split(',')[1]||'';
+    msg('Uploading...','warn');
+    api('uploadDocument',{id:uuid(),fileName:file.name,mimeType:file.type,
+      base64:base64,folderName:$('docFolder').value,
+      linkedType:$('docLinked').value.trim()?'note':'',linkedId:$('docLinked').value.trim()})
+      .then(function(){msg('Uploaded.');renderDocs()}).catch(fail);
+  };
+  reader.readAsDataURL(file);
+}
+function loadDocs(){
+  api('listDocuments',{limit:200}).then(function(r){
+    S.cache.docs={};(r.items||[]).forEach(function(x){S.cache.docs[x.id]=x});
+    $('docList').innerHTML='<p class="muted">'+r.total+' documents</p><div class="scroll"><table><tr><th>File</th><th>Folder</th><th>Linked</th><th>Move to</th></tr>'+
+      ((r.items||[]).map(function(x){
+        return '<tr><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.fileName)+'</a></td><td>'+esc(x.folderName)+'</td><td>'+esc(x.linkedId)+'</td>'+
+        '<td><select onchange="moveDoc(\''+esc(x.id)+'\',this.value)"><option value="">Move...</option>'+opts(S.cache.folders||['Documents'])+'</select></td></tr>';
+      }).join('')||'<tr><td colspan="4" class="muted">No documents.</td></tr>')+'</table></div>';
+  }).catch(fail);
+}
+function moveDoc(id,folder){
+  if(!folder)return;
+  api('moveDocument',{id:id,folderName:folder}).then(function(){msg('Moved.');loadDocs()}).catch(fail);
+}
+
+/* ---- Reports / export ---- */
+function renderReports(){
+  $('view-reports').innerHTML='<div class="card"><h2>Reports - '+esc(bizName())+'</h2>'+
+    '<div class="row"><div><label>Group by</label><select id="repGroup"><option value="month">Month</option><option value="category">Category</option><option value="partner">Partner</option></select></div>'+
+    '<div><label>Year (optional)</label><input id="repYear" placeholder="2026"></div>'+
+    '<div class="narrow"><button class="primary" onclick="loadReport()">Show report</button></div></div>'+
+    '<div id="repList" style="margin-top:12px"></div></div>'+
+    '<div class="card"><h3>Sir\'s Sheet export</h3><p class="muted">Downloads this business in Sir\'s exact 17 columns (CSV, opens in Excel).</p>'+
+    '<button class="primary" onclick="exportCsv()">Download CSV</button></div>';
+  loadReport();
+}
+function loadReport(){
+  var p={businessId:S.biz,groupBy:$('repGroup').value};
+  if($('repYear').value.trim())p.year=$('repYear').value.trim();
+  api('report',p).then(function(r){
+    var ti=0,te=0;
+    var rows=(r.rows||[]).map(function(x){ti+=x.income;te+=x.expense;
+      return '<tr><td>'+esc(x.key)+'</td><td>'+x.count+'</td><td class="in">'+money(x.income)+'</td><td class="out">'+money(x.expense)+'</td><td>'+money(x.income-x.expense)+'</td><td>'+money(x.debited)+'</td><td>'+money(x.credited)+'</td></tr>'}).join('');
+    $('repList').innerHTML='<div class="scroll"><table><tr><th>'+esc(r.groupBy)+'</th><th>Entries</th><th>Income</th><th>Expense</th><th>Net</th><th>Debited</th><th>Credited</th></tr>'+
+      (rows||'<tr><td colspan="7" class="muted">No data.</td></tr>')+
+      '<tr><th>Total</th><th></th><th>'+money(ti)+'</th><th>'+money(te)+'</th><th>'+money(ti-te)+'</th><th></th><th></th></tr></table></div>';
+  }).catch(fail);
+}
+function exportCsv(){
+  api('exportCsv',{businessId:S.biz}).then(function(r){
+    var blob=new Blob(['\ufeff'+r.csv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=r.fileName||'Sirs-Sheet.csv';document.body.appendChild(a);a.click();a.remove();
+    msg('CSV downloaded.');
+  }).catch(fail);
+}
+
+/* ---- All Database (Admin/Manager sheet browser) ---- */
+var DB={sheet:'',columns:[],rows:[],total:0,search:''};
+function renderDatabase(){
+  if(S.user.role!=='admin'&&S.user.role!=='manager'){
+    $('view-database').innerHTML='<div class="card">Only Admin or Manager can view All Database.</div>';return;
+  }
+  DB.sheet='';
+  $('view-database').innerHTML='<div class="card"><h2>All Database</h2>'+
+    '<p class="muted">Every sheet of the database, separately. Open a folder to see its rows.</p>'+
+    '<div id="dbFolders">Loading...</div></div>';
+  api('listDatabaseSheets',{}).then(function(list){
+    $('dbFolders').innerHTML='<div class="grid">'+(list||[]).map(function(s){
+      return '<button class="card folder" onclick="openDbSheet(\''+esc(s.name)+'\')">'+
+        '<div class="fname">&#128193; '+esc(s.name)+'</div>'+
+        '<div class="fmeta">'+s.rows+' rows &middot; '+(s.columns||[]).length+' columns</div></button>';
+    }).join('')+'</div>';
+  }).catch(fail);
+}
+function openDbSheet(name){
+  DB.sheet=name;DB.rows=[];DB.total=0;DB.search='';
+  $('view-database').innerHTML='<div class="card">'+
+    '<button class="ghost" onclick="renderDatabase()">&larr; Back to folders</button>'+
+    '<h2 style="margin-top:12px">&#128193; '+esc(name)+'</h2>'+
+    '<div class="row"><div><label>Search</label><input id="dbSearch" placeholder="Type and press Search"></div>'+
+    '<div class="narrow"><button class="primary" onclick="searchDbSheet()">Search</button></div>'+
+    '<div class="narrow"><button class="ghost" onclick="downloadDbCsv()">Download CSV (up to 1000 rows)</button></div></div>'+
+    '<div id="dbTable" style="margin-top:12px">Loading...</div></div>';
+  loadDbRows(true);
+}
+function searchDbSheet(){DB.search=$('dbSearch').value.trim();loadDbRows(true)}
+function loadDbRows(reset){
+  if(reset){DB.rows=[];DB.total=0}
+  api('getDatabaseSheet',{sheet:DB.sheet,limit:200,offset:DB.rows.length,search:DB.search})
+  .then(function(r){
+    DB.columns=r.columns||[];DB.total=r.total||0;
+    DB.rows=DB.rows.concat(r.rows||[]);
+    renderDbTable();
+  }).catch(fail);
+}
+function renderDbTable(){
+  var head='<tr>'+DB.columns.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
+  var body=DB.rows.map(function(r){
+    return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>';
+  }).join('');
+  var more=DB.rows.length<DB.total
+    ?'<button class="primary" onclick="loadDbRows(false)">Load more ('+DB.rows.length+' of '+DB.total+' shown)</button>':'';
+  $('dbTable').innerHTML='<p class="muted">'+DB.total+' rows'+
+    (DB.search?' matching "'+esc(DB.search)+'"':'')+' &middot; showing '+DB.rows.length+'</p>'+
+    '<div class="scroll"><table>'+head+
+    (body||'<tr><td colspan="'+Math.max(1,DB.columns.length)+'" class="muted">No rows.</td></tr>')+
+    '</table></div>'+more;
+}
+function csvCell(v){
+  v=String(v==null?'':v);
+  return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function downloadDbCsv(){
+  api('getDatabaseSheet',{sheet:DB.sheet,limit:1000,offset:0,search:DB.search})
+  .then(function(r){
+    var lines=[(r.columns||[]).map(csvCell).join(',')];
+    (r.rows||[]).forEach(function(row){lines.push(row.map(csvCell).join(','))});
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=DB.sheet+'.csv';document.body.appendChild(a);a.click();a.remove();
+    msg('CSV downloaded ('+(r.rows||[]).length+' of '+r.total+' rows).');
+  }).catch(fail);
+}
+
+/* ---- Users (Admin) ---- */
+function renderUsers(){
+  if(S.user.role!=='admin'){$('view-users').innerHTML='<div class="card">Only Admin can manage users.</div>';return}
+  $('view-users').innerHTML='<div class="card"><h2>Users</h2>'+
+    '<div class="row"><div><label>Name</label><input id="uName"></div>'+
+    '<div><label>Mobile number</label><input id="uMobile" inputmode="tel" placeholder="01XXXXXXXXX"></div>'+
+    '<div><label>Password (at least 6 characters)</label><input id="uPass" type="password"></div>'+
+    '<div><label>Role</label><select id="uRole"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div></div>'+
+    '<button class="primary" onclick="createUser()">Create user</button>'+
+    '<p class="muted">Manager: transactions, finance, land, bookings, documents, reports. Staff: add entries, edit/delete only own entries from today.</p></div>'+
+    '<div class="card"><div id="userList">Loading...</div></div>';
+  loadUsers();
+}
+function loadUsers(){
+  api('listUsers',{}).then(function(list){
+    $('userList').innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Active</th><th></th></tr>'+
+      (list||[]).map(function(u){
+        return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.mobile)+'</td>'+
+        '<td><select onchange="updateUser(\''+esc(u.id)+'\',\'role\',this.value)">'+
+        ['admin','manager','staff'].map(function(r){return '<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select></td>'+
+        '<td>'+(u.active?'Yes':'No')+'</td>'+
+        '<td>'+(u.active?'<button class="danger" onclick="disableUser(\''+esc(u.id)+'\')">Disable</button>'
+                        :'<button class="ghost" onclick="updateUser(\''+esc(u.id)+'\',\'active\',true)">Enable</button>')+'</td></tr>';
+      }).join('')+'</table></div>';
+  }).catch(fail);
+}
+function createUser(){
+  api('createUser',{name:$('uName').value.trim(),mobile:$('uMobile').value.trim(),
+    password:$('uPass').value,role:$('uRole').value})
+    .then(function(){msg('User created.');renderUsers()}).catch(fail);
+}
+function updateUser(id,key,val){
+  var p={id:id};p[key]=val;
+  api('updateUser',p).then(function(){msg('User updated.');loadUsers()}).catch(fail);
+}
+function disableUser(id){
+  if(!confirm('Disable this user? They will be logged out.'))return;
+  api('disableUser',{id:id}).then(function(){msg('User disabled.');loadUsers()}).catch(fail);
+}
+
+/* ---- Settings (Admin) ---- */
+function renderSettings(){
+  if(S.user.role!=='admin'){$('view-settings').innerHTML='<div class="card">Only Admin can change settings.</div>';return}
+  api('getSettings',{}).then(function(s){
+    S.settings=s;
+    $('view-settings').innerHTML=
+    '<div class="card"><h2>Settings</h2>'+
+    '<div class="row"><div><label>App / website name</label><input id="setAppName" value="'+esc(s.appName)+'"></div>'+
+    '<div><label>Currency label</label><input id="setCurrency" value="'+esc(s.currencyLabel)+'"></div>'+
+    '<div><label>Debited column means</label><select id="setDebitIs"><option value="expense"'+(s.debitIs==='expense'?' selected':'')+'>Expense is Debited</option><option value="income"'+(s.debitIs==='income'?' selected':'')+'>Income is Debited</option></select></div></div>'+
+    '<div class="row"><div><label>Big entry alert amount</label><input id="setThreshold" type="number" value="'+esc(s.bigEntryThreshold)+'"></div>'+
+    '<div><label>Alert email</label><input id="setAlert" type="email" value="'+esc(s.alertEmail)+'"></div>'+
+    '<div><label>Weekly backup day</label><select id="setBackupDay">'+
+      ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'].map(function(d){return '<option'+(s.backupDay===d?' selected':'')+'>'+d+'</option>'}).join('')+'</select></div>'+
+    '<div><label>Staff edit own today</label><select id="setStaffEdit"><option value="true"'+(s.allowStaffEditOwnToday?' selected':'')+'>Allowed</option><option value="false"'+(!s.allowStaffEditOwnToday?' selected':'')+'>Not allowed</option></select></div></div>'+
+    '<button class="primary" onclick="saveSettings()">Save settings</button> '+
+    '<button class="ghost" onclick="backupNow()">Backup now</button></div>'+
+    '<div class="card"><h2>Businesses / tabs</h2><div id="bizList">Loading...</div>'+
+    '<h3>Add business</h3><div class="row"><div><label>Name</label><input id="bizNewName" placeholder="e.g. New Shop"></div>'+
+    '<div><label>Type</label><select id="bizNewType"><option value="business">Business</option><option value="finance">Finance</option><option value="land">Land</option></select></div>'+
+    '<div class="narrow"><button class="primary" onclick="addBusiness()">Add</button></div></div></div>'+
+    '<div class="card"><h2>Dropdown lists</h2><p class="muted">One item per line. Sub categories: write as Category: Sub category. Saving replaces the full lists for all businesses.</p>'+
+    '<div class="row"><div><label>Descriptions</label><textarea id="ddDesc"></textarea></div>'+
+    '<div><label>Categories</label><textarea id="ddCat"></textarea></div>'+
+    '<div><label>Sub categories</label><textarea id="ddSub"></textarea></div>'+
+    '<div><label>Partners</label><textarea id="ddPartner"></textarea></div></div>'+
+    '<button class="primary" onclick="saveDropdowns()">Save dropdowns</button></div>';
+    loadBizAdmin();fillDropdownEditors();
+  }).catch(fail);
+}
+function saveSettings(){
+  api('saveSettings',{appName:$('setAppName').value.trim(),currencyLabel:$('setCurrency').value.trim(),
+    debitIs:$('setDebitIs').value,bigEntryThreshold:$('setThreshold').value,
+    alertEmail:$('setAlert').value.trim(),backupDay:$('setBackupDay').value,
+    allowStaffEditOwnToday:$('setStaffEdit').value})
+    .then(function(s){S.settings=s;$('appTitle').textContent=s.appName;msg('Settings saved for everyone.')}).catch(fail);
+}
+function backupNow(){
+  api('backupNow',{}).then(function(r){msg('Backup saved: '+r.fileName)}).catch(fail);
+}
+function loadBizAdmin(){
+  api('listBusinesses',{includeInactive:true}).then(function(list){
+    S.businesses=list;renderBizSel();
+    $('bizList').innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Type</th><th>Active</th><th></th></tr>'+
+      list.map(function(b){
+        return '<tr><td><input id="bizName_'+esc(b.id)+'" value="'+esc(b.name)+'"></td><td>'+esc(b.type)+'</td><td>'+(b.active?'Yes':'No')+'</td>'+
+        '<td><button class="ghost" onclick="saveBiz(\''+esc(b.id)+'\')">Save name</button> '+
+        (b.active?'<button class="ghost" onclick="toggleBiz(\''+esc(b.id)+'\',false)">Deactivate</button>'
+                 :'<button class="ghost" onclick="toggleBiz(\''+esc(b.id)+'\',true)">Activate</button>')+' '+
+        '<button class="danger" onclick="delBiz(\''+esc(b.id)+'\')">Delete</button></td></tr>';
+      }).join('')+'</table></div>';
+  }).catch(fail);
+}
+function addBusiness(){
+  var name=$('bizNewName').value.trim();if(!name){msg('Enter a name.','err');return}
+  api('saveBusiness',{name:name,type:$('bizNewType').value})
+    .then(function(){msg('Business added.');loadBizAdmin()}).catch(fail);
+}
+function saveBiz(id){
+  var b=S.businesses.filter(function(x){return x.id===id})[0]||{};
+  api('saveBusiness',{id:id,name:$('bizName_'+id).value.trim(),type:b.type,active:b.active,sortOrder:b.sortOrder})
+    .then(function(){msg('Saved.');loadBizAdmin()}).catch(fail);
+}
+function toggleBiz(id,active){
+  var b=S.businesses.filter(function(x){return x.id===id})[0]||{};
+  api('saveBusiness',{id:id,name:b.name,type:b.type,active:active,sortOrder:b.sortOrder})
+    .then(function(){msg(active?'Activated.':'Deactivated.');loadBizAdmin()}).catch(fail);
+}
+function delBiz(id){
+  if(!confirm('Delete this business tab? Its old entries stay in the database.'))return;
+  api('deleteBusiness',{id:id}).then(function(){msg('Deleted.');loadBizAdmin()}).catch(fail);
+}
+function fillDropdownEditors(){
+  loadDropdowns().then(function(){
+    var d=S.dropdowns;
+    if(!$('ddDesc'))return;
+    $('ddDesc').value=(d.descriptions||[]).join('\n');
+    $('ddCat').value=(d.categories||[]).join('\n');
+    $('ddPartner').value=(d.partners||[]).join('\n');
+    var subs=[];
+    Object.keys(d.subCategories||{}).forEach(function(cat){
+      (d.subCategories[cat]||[]).forEach(function(sub){subs.push(cat+': '+sub)});
+    });
+    $('ddSub').value=subs.join('\n');
+  });
+}
+function lines(id){return $(id).value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}
+function saveDropdowns(){
+  var items=[];
+  lines('ddDesc').forEach(function(v){items.push({type:'description',parent:'',value:v})});
+  lines('ddCat').forEach(function(v){items.push({type:'category',parent:'',value:v})});
+  lines('ddPartner').forEach(function(v){items.push({type:'partner',parent:'',value:v})});
+  lines('ddSub').forEach(function(line){
+    var i=line.indexOf(':');
+    if(i>0)items.push({type:'subCategory',parent:line.slice(0,i).trim(),value:line.slice(i+1).trim()});
+  });
+  api('saveDropdowns',{items:items,businessId:S.biz})
+    .then(function(d){S.dropdowns=d;msg('Dropdowns saved.')}).catch(fail);
+}
+
+/* ---- Start ---- */
+(function init(){
+  queueBar();
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('cc_user')||'null')}catch(e){}
+  /* setupStatus and (when logged in) getSettings are independent: run both
+     at once instead of waiting one after another. */
+  Promise.all([
+    api('setupStatus',{}),
+    (S.token&&saved)?api('getSettings',{}).catch(function(){return null}):Promise.resolve(null)
+  ]).then(function(res){
+    var st=res[0],s=res[1];
+    S.settings=st.settings||S.settings;
+    $('appTitle').textContent=S.settings.appName||'Community Center';
+    if(!st.hasUsers){showAuth(true);return}
+    if(S.token&&saved&&s){S.settings=s;S.user=saved;enterApp()}
+    else showAuth(false);
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
