@@ -1341,7 +1341,7 @@ function saveBookingPayment(id){
 
 
 /* ---- Booking receipt / invoice ---- */
-function receiptNo(x){return 'NSCC-'+String(x.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase()}
+function receiptNo(x){return x.receiptNo||('NSCC-'+String(x.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase())}
 function bookingReceipt(id){
   var x=(S.cache.bookings||{})[id];if(!x)return;
   closeReceipt();closePayBooking();
