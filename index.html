@@ -108,6 +108,46 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .lamp-success .tick{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#1e7d46;color:#fff;font-size:42px;line-height:74px;animation:tickPop .45s ease}
 .lamp-success b{font-size:21px;color:#4cc38a}
 @keyframes tickPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+/* Reference-frame login: full dark tinted room, lamp left, card right */
+.lamp-room{position:fixed;inset:0;z-index:900;margin:0;border:0;border-radius:0;padding:34px 30px 26px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse 90% 80% at 30% 42%,#232327 0,#141416 46%,#070708 100%)}
+.lamp-room.on{background:radial-gradient(ellipse 75% 85% at 29% 44%,rgba(var(--lamp-rgb),.42) 0,rgba(var(--lamp-rgb),.20) 38%,rgba(var(--lamp-rgb),.07) 62%,#060607 88%)}
+.lamp-room:before{height:150px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
+.lamp-stage{gap:64px;width:100%;max-width:980px;margin:0 auto}
+.lamp-wrap{flex:0 1 300px}
+.lamp-card .muted{margin:12px 0 0;font-size:12px}
+.lamp-card{background:#15171c;border:1px solid #262a33;border-radius:16px;padding:26px 28px 20px;width:400px}
+.lamp-card .welcome{font-size:27px;margin:0}
+.lamp-card h2{color:#8b919e;font-size:13px;font-weight:400;margin:5px 0 18px}
+.auth-tabs{display:flex;background:#0e1014;border:1px solid #23262f;border-radius:999px;padding:4px;margin:0 0 20px}
+.auth-tabs button{flex:1;border:0;background:transparent;color:#9aa0ab;font:inherit;font-size:14px;font-weight:600;padding:9px 10px;border-radius:999px;cursor:pointer}
+.auth-tabs button.on{background:#2a2e38;color:#ffffff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.auth-tabs button:not(.on):hover{color:#d6dae2}
+.lamp-card label{color:#c9ccd4;font-size:13px;margin:14px 0 6px}
+.auth-field{position:relative}
+.auth-field .f-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#7d8492;pointer-events:none}
+.auth-field input{padding:12px 40px 12px 38px;background:#101216;border:1px solid #2b2f39;border-radius:9px;font-size:14px}
+.auth-field input:focus{outline:none;border-color:var(--lamp);box-shadow:0 0 0 3px rgba(var(--lamp-rgb),.22)}
+.auth-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;color:#7d8492;cursor:pointer;padding:6px;border-radius:7px}
+.auth-eye:hover{color:#d6dae2}
+.auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px}
+.auth-remember{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin:0;color:#c9ccd4;font-size:13px;cursor:pointer}
+.auth-remember input{width:16px;height:16px;margin:0;padding:0;accent-color:var(--lamp);cursor:pointer}
+.auth-forgot{border:0;background:transparent;color:var(--lamp-mid);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:2px}
+.auth-forgot:hover{text-decoration:underline}
+.lamp-card button.primary{margin-top:16px;padding:14px;border-radius:9px;font-size:15px}
+.lamp-card button.primary .arr{font-weight:800;margin-left:6px}
+.auth-msg{display:none;margin:14px 0 0;padding:10px 12px;border-radius:8px;background:rgba(var(--lamp-rgb),.13);border:1px solid rgba(var(--lamp-rgb),.4);color:#f2f2f4;font-size:13px;line-height:1.45}
+.auth-msg.show{display:block}
+.auth-divider{display:flex;align-items:center;gap:14px;margin:22px 0 14px;color:#6f7480;font-size:10px;font-weight:700;letter-spacing:2.2px}
+.auth-divider:before,.auth-divider:after{content:"";flex:1;height:1px;background:#262a33}
+.auth-social{display:flex;justify-content:center;gap:14px}
+.auth-social button{width:42px;height:42px;border-radius:50%;border:1px solid #2b2f39;background:#101216;color:#e8eaef;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit;font-weight:800;font-size:16px}
+.auth-social button:hover{border-color:var(--lamp);box-shadow:0 0 14px rgba(var(--lamp-rgb),.3)}
+.auth-social svg{width:19px;height:19px;display:block}
+.lamp-colours{margin-top:30px}
+.lamp-colour{width:24px;height:24px}
+.lamp-colours .lc-label{font-size:12px;color:#9aa0ab}
+@media(max-width:760px){.lamp-room{padding:18px 14px 22px;justify-content:flex-start}.lamp-stage{gap:2px}.lamp-wrap{height:330px;transform:scale(.8);margin:-34px 0 -30px}.lamp-card{width:100%;max-width:400px;padding:24px 20px 18px}.lamp-colours{margin-top:22px}}
 @media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:6px;flex-direction:column}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
 @media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:19px}.wrap{padding:10px}}
 
@@ -161,7 +201,7 @@ body.dark a{color:#8ec5ff}
 body.dark .lamp-theme{background:rgba(21,31,46,.94);color:#e8eef6;border-color:#3a4f6b}
 body.dark .lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border-color:#2a2d36;color:#f2f2f4}
 body.dark .lamp-card .welcome{color:#ffffff}
-body.dark .lamp-card h2{color:var(--lamp-mid)}
+body.dark .lamp-card h2{color:#8b919e}
 body.dark .lamp-card label{color:#c9ccd4}
 body.dark .lamp-card input{border-color:#33363f;background:#0e0f13;color:#f5f5f7}
 body.dark .lamp-card .muted{color:#9aa0ab}
@@ -378,13 +418,31 @@ body.logged-in header{display:none}
         <div class="win-dots" aria-hidden="true"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i><i class="d-b"></i></div>
         <div id="authForm">
           <div class="welcome">Welcome</div>
-          <h2 id="authTitle">Log in</h2>
-          <div id="firstAdminFields" class="hidden"><label>Your name</label><input id="authName" autocomplete="name"></div>
-          <label>Mobile number</label><input id="authMobile" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX">
-          <label>Password</label><input id="authPass" type="password" autocomplete="current-password">
-          <div id="confirmField" class="hidden"><label>Confirm password</label><input id="authPass2" type="password" autocomplete="new-password"></div>
-          <button class="primary" id="authBtn" onclick="doAuth()">Log in</button>
+          <h2 id="authTitle">Sign in to continue to your account</h2>
+          <div class="auth-tabs" role="tablist" aria-label="Sign in or sign up">
+            <button type="button" class="on" role="tab" aria-selected="true">Sign in</button>
+            <button type="button" role="tab" aria-selected="false" onclick="authInfo('Accounts are created by Admin only.')">Sign up</button>
+          </div>
+          <div id="firstAdminFields" class="hidden"><label>Your name</label><div class="auth-field"><svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><input id="authName" autocomplete="name" placeholder="Your full name"></div></div>
+          <label>Mobile number</label>
+          <div class="auth-field"><svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><input id="authMobile" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX"></div>
+          <label>Password</label>
+          <div class="auth-field"><svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="authPass" type="password" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="auth-eye" aria-label="Show password" onclick="togglePassEye(this)"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div id="confirmField" class="hidden"><label>Confirm password</label><div class="auth-field"><svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="authPass2" type="password" autocomplete="new-password" placeholder="Type the password again"></div></div>
+          <div class="auth-row">
+            <label class="auth-remember"><input type="checkbox" id="rememberMe" checked> Remember me</label>
+            <button type="button" class="auth-forgot" onclick="authInfo('Contact Admin to reset your password.')">Forgot?</button>
+          </div>
+          <button class="primary" id="authBtn" onclick="doAuth()">Sign in <span class="arr">&rarr;</span></button>
+          <div class="auth-msg" id="authMsg" role="status"></div>
           <p class="muted" id="authNote"></p>
+          <div class="auth-divider">OR CONTINUE WITH</div>
+          <div class="auth-social">
+            <button type="button" aria-label="Google sign-in (not available)" title="Google" onclick="authInfo('Social sign-in is not available. Use your mobile number and password.')"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg></button>
+            <button type="button" aria-label="GitHub sign-in (not available)" title="GitHub" onclick="authInfo('Social sign-in is not available. Use your mobile number and password.')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></button>
+            <button type="button" aria-label="Facebook sign-in (not available)" title="Facebook" onclick="authInfo('Social sign-in is not available. Use your mobile number and password.')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8Z"/></svg></button>
+            <button type="button" aria-label="Apple sign-in (not available)" title="Apple" onclick="authInfo('Social sign-in is not available. Use your mobile number and password.')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.8ZM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4Z"/></svg></button>
+          </div>
         </div>
         <div class="lamp-success" id="authSuccess"><div class="tick">&#10003;</div><b>Login Successful</b></div>
       </div>
@@ -430,20 +488,26 @@ body.logged-in header{display:none}
 </div>
 </div>
 <script>
-var S={token:localStorage.getItem('cc_token')||'',user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[]},view:'dashboard',firstRun:false,editing:{},cache:{}};
+var S={token:(function(){try{return localStorage.getItem('cc_token')||sessionStorage.getItem('cc_token')||''}catch(e){return ''}})(),user:null,settings:{},businesses:[],biz:localStorage.getItem('cc_biz')||'community-center',dropdowns:{descriptions:[],categories:[],subCategories:{},partners:[]},view:'dashboard',firstRun:false,editing:{},cache:{}};
 function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){n=Number(n)||0;return (S.settings.currencyLabel||'Tk')+' '+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)})}
 function msg(text,kind){var m=$('msg');m.textContent=text||'';m.className='msg '+(text?(kind||'ok'):'');if(text)window.scrollTo(0,0)}
+function authInfo(text){var m=$('authMsg');if(m){m.textContent=text;m.className='auth-msg show'}}
+function togglePassEye(btn){var p=$('authPass');var show=p.type==='password';p.type=show?'text':'password';btn.setAttribute('aria-label',show?'Hide password':'Show password')}
+function rememberOn(){var c=$('rememberMe');return !c||c.checked}
+function storeSession(){try{if(rememberOn()){localStorage.setItem('cc_token',S.token);localStorage.setItem('cc_user',JSON.stringify(S.user));sessionStorage.removeItem('cc_token');sessionStorage.removeItem('cc_user')}else{sessionStorage.setItem('cc_token',S.token);sessionStorage.setItem('cc_user',JSON.stringify(S.user));localStorage.removeItem('cc_token');localStorage.removeItem('cc_user')}}catch(e){}}
+function storeUser(){try{var st=localStorage.getItem('cc_token')?localStorage:sessionStorage;st.setItem('cc_user',JSON.stringify(S.user))}catch(e){}}
+function clearSession(){try{localStorage.removeItem('cc_token');localStorage.removeItem('cc_user');sessionStorage.removeItem('cc_token');sessionStorage.removeItem('cc_user')}catch(e){}}
 function deviceId(){var d=localStorage.getItem('cc_device');if(!d){d=uuid();localStorage.setItem('cc_device',d)}return d}
 var _inflight=0;
 function loadBar(){var b=$('loadBar');if(b)b.className=_inflight>0?'on':''}
 function syncThemeButtons(){var dark=document.body.classList.contains('dark');document.querySelectorAll('.theme-toggle').forEach(function(b){b.setAttribute('aria-pressed',dark?'true':'false');b.title=dark?'Switch to light mode':'Switch to dark mode'})}
 function applyTheme(theme){var dark=theme==='dark';document.body.classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);try{localStorage.setItem('cc_theme',dark?'dark':'light')}catch(e){}syncThemeButtons();return dark?'dark':'light'}
 function applyUserTheme(user){if(user)applyTheme(user.theme==='dark'?'dark':'light')}
-function toggleTheme(){var theme=applyTheme(document.body.classList.contains('dark')?'light':'dark');if(S.token&&S.user){S.user.theme=theme;try{localStorage.setItem('cc_user',JSON.stringify(S.user))}catch(e){}api('saveTheme',{theme:theme}).catch(function(){})}}
+function toggleTheme(){var theme=applyTheme(document.body.classList.contains('dark')?'light':'dark');if(S.token&&S.user){S.user.theme=theme;storeUser();api('saveTheme',{theme:theme}).catch(function(){})}}
 syncThemeButtons();
 var LAMP_COLOURS=['amber','red','pink','purple','blue','cyan','green'];
 function setLampColour(colour){
@@ -483,8 +547,9 @@ function api(action,payload){
   });
 }
 function fail(e){
-  if(e.code==='SESSION_EXPIRED'||e.code==='NO_TOKEN'||e.code==='DISABLED'){localStorage.removeItem('cc_token');S.token='';showAuth(false)}
+  if(e.code==='SESSION_EXPIRED'||e.code==='NO_TOKEN'||e.code==='DISABLED'){clearSession();S.token='';showAuth(false)}
   msg(e.message||String(e),'err');
+  var av=$('view-auth');if(av&&!av.classList.contains('hidden'))authInfo(e.message||String(e));
 }
 function queue(){try{return JSON.parse(localStorage.getItem('cc_queue')||'[]')}catch(e){return[]}}
 function setQueue(q){localStorage.setItem('cc_queue',JSON.stringify(q));queueBar()}
@@ -510,23 +575,23 @@ function showAuth(firstRun){
   var ph=$('pullHint');if(ph)ph.textContent='Pull the string';
   var af=$('authForm'),as=$('authSuccess');if(af)af.style.display='';if(as)as.style.display='none';
   S.firstRun=!!firstRun;document.body.classList.remove('logged-in','sidebar-open');$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('sidebar').classList.add('hidden');$('appFooter').classList.add('hidden');$('appHero').classList.add('hidden');$('view-auth').classList.remove('hidden');
-  $('authTitle').textContent=firstRun?'Create Admin account':'Log in';
-  $('authBtn').textContent=firstRun?'Create Admin and log in':'Log in';
+  $('authTitle').textContent=firstRun?'Create the Admin account to continue':'Sign in to continue to your account';
+  $('authBtn').innerHTML=firstRun?'Create Admin and sign in <span class="arr">&rarr;</span>':'Sign in <span class="arr">&rarr;</span>';var am=$('authMsg');if(am){am.textContent='';am.className='auth-msg'}
   $('firstAdminFields').classList.toggle('hidden',!firstRun);
   $('confirmField').classList.toggle('hidden',!firstRun);
   $('authNote').textContent=firstRun?'First time setup: this account will be the Admin.':'Use the mobile number and password given by Admin.';
 }
 function doAuth(){
   var mobile=$('authMobile').value.trim(),pass=$('authPass').value;
-  if(S.firstRun&&pass!==$('authPass2').value){msg('Passwords do not match.','err');return}
+  if(S.firstRun&&pass!==$('authPass2').value){authInfo('Passwords do not match.');msg('Passwords do not match.','err');return}
   var payload={mobile:mobile,password:pass};if(S.firstRun)payload.name=$('authName').value.trim();
   var btn=$('authBtn');btn.disabled=true;btn.textContent='Please wait...';
   api(S.firstRun?'createFirstAdmin':'login',payload).then(function(r){
     S.token=r.token;S.user=r.user;S.settings=r.settings||{};applyUserTheme(S.user);
-    localStorage.setItem('cc_token',S.token);localStorage.setItem('cc_user',JSON.stringify(r.user));
+    storeSession();
     var af=$('authForm'),as=$('authSuccess');
     if(af&&as){af.style.display='none';as.style.display='block';setTimeout(showModeSelect,950)}else showModeSelect();
-  }).catch(function(e){btn.disabled=false;btn.textContent=S.firstRun?'Create Admin and log in':'Log in';fail(e)});
+  }).catch(function(e){btn.disabled=false;btn.innerHTML=S.firstRun?'Create Admin and sign in <span class="arr">&rarr;</span>':'Sign in <span class="arr">&rarr;</span>';authInfo(e.message||String(e));fail(e)});
 }
 function showModeSelect(){
   var current=(S.user&&S.user.theme==='dark')||document.body.classList.contains('dark')?'dark':'light';
@@ -542,13 +607,13 @@ function chooseMode(theme){
   theme=applyTheme(theme);
   if(S.token&&S.user){
     S.user.theme=theme;
-    try{localStorage.setItem('cc_user',JSON.stringify(S.user))}catch(e){}
+    storeUser()
     api('saveTheme',{theme:theme}).catch(function(){});
   }
   $('modeSelect').classList.add('hidden');
   enterApp();
 }
-function doLogout(){api('logout',{}).catch(function(){}).then(function(){localStorage.removeItem('cc_token');S.token='';S.user=null;showAuth(false);msg('Logged out.')})}
+function doLogout(){api('logout',{}).catch(function(){}).then(function(){clearSession();S.token='';S.user=null;showAuth(false);msg('Logged out.');authInfo('Logged out.')})}
 function changePw(){
   if($('pwNew').value!==$('pwNew2').value){msg('New passwords do not match.','err');return}
   api('changePassword',{currentPassword:$('pwCur').value,newPassword:$('pwNew').value})
@@ -1322,7 +1387,7 @@ function saveDropdowns(){
 /* ---- Start ---- */
 (function init(){
   queueBar();
-  var saved=null;try{saved=JSON.parse(localStorage.getItem('cc_user')||'null')}catch(e){}
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('cc_user')||sessionStorage.getItem('cc_user')||'null')}catch(e){}
   /* setupStatus and (when logged in) getSettings are independent: run both
      at once instead of waiting one after another. */
   Promise.all([
@@ -1335,7 +1400,7 @@ function saveDropdowns(){
     if(!st.hasUsers){showAuth(true);return}
     if(S.token&&me&&me.user){
       S.settings=me.settings||S.settings;S.user=me.user;applyUserTheme(S.user);
-      localStorage.setItem('cc_user',JSON.stringify(me.user));
+      storeUser();
       enterApp();
     }
     else showAuth(false);
