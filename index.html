@@ -180,6 +180,52 @@ body.dark .lamp-card .muted{color:#cbbd9d}
 .mode-current{display:none;position:absolute;top:10px;right:10px;background:#0b84e3;color:#fff;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700}
 .mode-option.selected .mode-current{display:inline-block}
 @media(max-width:520px){.mode-card{padding:24px 18px}.mode-card h2{font-size:24px}.mode-options{grid-template-columns:1fr}.mode-option{padding:20px 14px 16px}.mode-option .mode-icon{font-size:36px;margin-bottom:8px}}
+
+/* Logged-in shell (BeTheme-style template on dashboard) */
+header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgba(16,32,64,.12);position:relative;z-index:5}
+.app-logo{font-size:26px;font-weight:800;letter-spacing:-.5px;color:#1c2733;white-space:nowrap}
+.app-logo span{color:#0b84e3}
+#headActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+#headActions.hidden{display:none!important}
+#headActions select{width:auto;max-width:230px;border-radius:20px;padding:8px 12px;font-size:14px}
+#headActions button.ghost{border-radius:20px;padding:9px 15px;font-weight:600}
+#headActions .logout-btn{background:#0b84e3;border-color:#0b84e3;color:#fff;font-weight:700}
+#headActions .logout-btn:hover{background:#096fc0}
+.app-hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:36px 22px 32px;background:radial-gradient(ellipse at 50% 30%,#1d3a73 0,#12275a 45%,#08163a 80%,#050f2c 100%)}
+.app-hero.hidden{display:none!important}
+.app-hero-inner{position:relative;z-index:2}
+.app-hero .app-eyebrow{font-size:13px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#8ec5ff;margin:0 0 6px}
+.app-hero h2{font-size:40px;font-weight:700;margin:0 0 10px;letter-spacing:.2px}
+.app-hero .who{display:inline-block;font-size:14px;color:#e8eefc;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:6px 16px}
+.app-hero .credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 7px;margin-top:14px;line-height:1.3}
+.app-hero .credit-by{font-size:12px;color:#b9c8e8}
+.app-hero .credit-name{font-family:"Lucida Calligraphy","Allura","Brush Script MT",cursive;font-weight:700;font-style:italic;font-size:22px;color:#00ff00}
+.app-hero .shape.s1{width:84px;height:84px;left:6%;top:14%}
+.app-hero .shape.s2{width:40px;height:40px;right:11%;top:16%}
+.app-hero .shape.s3{width:120px;height:120px;right:4%;bottom:-34px}
+.app-hero .shape.s4{width:62px;height:62px;left:13%;bottom:-16px}
+.app-hero .shape.s5{left:23%;top:10%}
+.app-hero .shape.s6{right:25%;bottom:14%}
+.app-hero .shape.s7{width:26px;height:26px;left:37%;bottom:8%}
+.app-hero .shape.s8{width:46px;height:46px;right:35%;top:7%}
+#main nav{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgba(16,32,64,.08);padding:10px;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:16px 0 4px}
+#main nav button{flex:none;border-radius:20px;padding:9px 16px;font-weight:600;color:var(--text)}
+#main nav button:hover{border-color:#0b84e3;color:#0b84e3}
+#main nav button.on{background:#0b84e3;color:#fff;border-color:#0b84e3;box-shadow:0 6px 16px rgba(11,132,227,.35)}
+.card{border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 6px 22px rgba(16,32,64,.08)}
+.grid{gap:14px}
+.stat{background:linear-gradient(160deg,#f4f8ff,#eaf1fb);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{font-size:24px;color:var(--navy)}
+body.dark header{background:#0d192b;box-shadow:0 1px 10px rgba(0,0,0,.5)}
+body.dark .app-logo{color:var(--text)}
+body.dark #main nav{box-shadow:0 4px 18px rgba(0,0,0,.4)}
+body.dark #main nav button:hover{color:#5db2f2;border-color:#5db2f2}
+body.dark #main nav button.on{background:#0b84e3;color:#fff;border-color:#0b84e3}
+body.dark .card{box-shadow:0 6px 22px rgba(0,0,0,.45)}
+body.dark .stat{background:linear-gradient(160deg,#18263c,#101b2c)}
+body.dark .stat b{color:#cfe4ff}
+body.dark .app-hero .credit-name{color:#00ff00}
+@media(max-width:760px){header{justify-content:center;padding:12px 14px}.app-logo{font-size:23px}#headActions{justify-content:center}.app-hero{padding:28px 16px 26px}.app-hero h2{font-size:31px}.app-hero .credit-name{font-size:19px}.app-hero .shape.s3{width:84px;height:84px}.app-hero .shape.s1{width:56px;height:56px}.card{padding:16px}}
 </style>
 </head>
 <body>
@@ -211,14 +257,26 @@ body.dark .lamp-card .muted{color:#cbbd9d}
 <script>try{if(localStorage.getItem('cc_token'))document.getElementById('landing').classList.add('hidden')}catch(e){}</script>
 
 <header>
-  <div><h1 id="appTitle">Community Center</h1><div class="credit"><span class="credit-by">Developed by</span> <span class="credit-name">MD Najmul Huda Nobel</span></div><div class="who" id="who"></div></div>
+  <div class="app-logo"><span>Popular</span> Administration</div>
   <div id="headActions" class="hidden">
     <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark / light mode"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span></button>
     <select id="bizSel" style="width:auto;display:inline-block" onchange="setBusiness(this.value)"></select>
     <button class="ghost" onclick="showView('password')">Change password</button>
-    <button class="ghost" onclick="doLogout()">Log out</button>
+    <button class="ghost logout-btn" onclick="doLogout()">Log out</button>
   </div>
 </header>
+<section id="appHero" class="app-hero hidden" aria-label="Welcome">
+  <span class="shape square s1"></span><span class="shape circle s2"></span>
+  <span class="shape ring s3"></span><span class="shape square s4"></span>
+  <span class="shape plus s5"></span><span class="shape plus s6"></span>
+  <span class="shape circle s7"></span><span class="shape ring s8"></span>
+  <div class="app-hero-inner">
+    <p class="app-eyebrow" id="appTitle">Community Center</p>
+    <h2>Welcome</h2>
+    <div class="who" id="who"></div>
+    <div class="credit"><span class="credit-by">Developed by</span> <span class="credit-name">MD Najmul Huda Nobel</span></div>
+  </div>
+</section>
 <div class="wrap">
   <div id="msg" class="msg"></div>
   <div id="queueBar" class="msg warn"></div><div id="loadBar"><div class="spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>Loading...</div></div>
@@ -356,7 +414,7 @@ function showAuth(firstRun){
   var ls=$('lampString');if(ls){ls.setAttribute('aria-pressed','false');ls.setAttribute('aria-label','Pull the string to turn the lamp on')}
   var ph=$('pullHint');if(ph)ph.textContent='Pull the string';
   var af=$('authForm'),as=$('authSuccess');if(af)af.style.display='';if(as)as.style.display='none';
-  S.firstRun=!!firstRun;$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('view-auth').classList.remove('hidden');
+  S.firstRun=!!firstRun;$('main').classList.add('hidden');$('headActions').classList.add('hidden');$('appHero').classList.add('hidden');$('view-auth').classList.remove('hidden');
   $('authTitle').textContent=firstRun?'Create Admin account':'Log in';
   $('authBtn').textContent=firstRun?'Create Admin and log in':'Log in';
   $('firstAdminFields').classList.toggle('hidden',!firstRun);
@@ -409,7 +467,7 @@ function enterApp(){
     S.biz=access[0];localStorage.setItem('cc_biz',S.biz);
   }
   $('landing').classList.add('hidden');$('modeSelect').classList.add('hidden');
-  $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');
+  $('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');$('appHero').classList.remove('hidden');
   $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
   var mob=String(S.user.mobile||'');if(/^1[3-9]\d{8}$/.test(mob))mob='0'+mob;$('who').textContent=S.user.name+' - '+mob+' - '+S.user.role;
   buildNav();queueBar();flushQueue();
