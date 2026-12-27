@@ -339,6 +339,15 @@ button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgb
 }
 button:active:not(:disabled),.mode-option:active{transform:translateY(1px) scale(.99);box-shadow:0 3px 8px rgba(10,30,60,.2)}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}button,.card,.stat,.mode-option{transition:none}button:hover,.card:hover,.stat:hover,.mode-option:hover,button:active,.mode-option:active{transform:none}}
+.sirfile-modal{position:fixed;inset:0;background:rgba(10,20,40,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px}
+.sirfile-box{background:var(--card);color:var(--text);border-radius:14px;width:min(980px,100%);height:min(92vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.sirfile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sirfile-head b{word-break:break-all}
+.sirfile-box iframe{flex:1;width:100%;border:0;background:#fff}
+.sheet-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sheet-tabs button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px;color:var(--text)}
+body.dark .sheet-tabs button{background:#1b2740}
+.sheet-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -485,6 +494,7 @@ button:active:not(:disabled),.mode-option:active{transform:translateY(1px) scale
     <section id="view-loans" class="hidden"></section>
     <section id="view-investments" class="hidden"></section>
     <section id="view-land" class="hidden"></section>
+    <section id="view-sirfiles" class="hidden"></section>
     <section id="view-doctors" class="hidden"></section>
     <section id="view-patients" class="hidden"></section>
     <section id="view-documents" class="hidden"></section>
@@ -806,7 +816,7 @@ function bizType(){
 }
 function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
 function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
-var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
+var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['sirfiles',"Sir's Files"],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
 /* Tabs belong to the selected business: pick Community Center and only
    its tabs show; Finance has no Bookings/Materials; Land & Property
    shows the Land File instead of Transactions. Land File additionally
@@ -817,13 +827,13 @@ function allowedViews(){
   if(type==='finance')views=['dashboard','transactions','loans','investments','documents','reports'];
   else if(type==='land'){
     views=['dashboard'];
-    if(canAccessBiz('land-property'))views.push('land');
+    if(canAccessBiz('land-property'))views.push('land','sirfiles');
     views.push('documents','reports');
   }
   else if(type==='marketing')views=['dashboard','doctors','documents','reports'];
   else if(S.biz==='clinic')views=['dashboard','patients','transactions','bookings','materials','loans','investments','documents','reports'];
   else views=['dashboard','transactions','bookings','materials','loans','investments','documents','reports'];
-  if(S.user&&S.user.role==='admin')views=views.concat(['database','users','settings']);
+  if(S.user&&S.user.role==='admin'){if(views.indexOf('sirfiles')<0)views.push('sirfiles');views=views.concat(['database','users','settings'])}
   return views;
 }
 function buildNav(){
@@ -851,6 +861,7 @@ function showView(v){
   else if(v==='loans')renderEntity('loans');
   else if(v==='investments')renderEntity('investments');
   else if(v==='land')renderLand();
+  else if(v==='sirfiles')renderSirFiles();
   else if(v==='doctors')renderDoctors();
   else if(v==='patients')renderPatients();
   else if(v==='documents')renderDocs();
@@ -1516,6 +1527,68 @@ function sendLandDoc(file,linkedId){
   };
   reader.readAsDataURL(file);
 }
+
+/* ---- Sir's Files: land records sheet + dolil/khatiyan PDFs, in-page ---- */
+var SIRFILES={data:null,sheet:'dolils',q:''};
+function renderSirFiles(){
+  var el=$('view-sirfiles');
+  if(!SIRFILES.data){
+    el.innerHTML='<div class="card"><h2>Sir\'s Files</h2><p class="muted">Loading land records...</p></div>';
+    fetch('land-records.json').then(function(r){if(!r.ok)throw new Error('not found');return r.json()})
+      .then(function(d){SIRFILES.data=d;renderSirFiles()})
+      .catch(function(){el.innerHTML='<div class="card"><h2>Sir\'s Files</h2><p class="muted">Land records data file (land-records.json) is not available on this copy of the site.</p></div>'});
+    return;
+  }
+  var d=SIRFILES.data;
+  var tabs=d.sheets.map(function(s){return s.name}).concat(d.folders.map(function(f){return 'folder:'+f.name}));
+  var labels={};d.sheets.forEach(function(s){labels[s.name]=s.name});
+  d.folders.forEach(function(f){labels['folder:'+f.name]=f.name+' ('+f.files.length+')'});
+  el.innerHTML='<div class="card"><h2>Sir\'s Files</h2>'+
+    '<p class="muted">'+esc(d.source)+' — sheet and dolil PDFs open inside this page.</p>'+
+    '<div class="sheet-tabs">'+tabs.map(function(t){
+      return '<button class="'+(SIRFILES.sheet===t?'on':'')+'" onclick="SIRFILES.sheet=\''+esc(t)+'\';renderSirFiles()">'+esc(labels[t])+'</button>'}).join('')+'</div>'+
+    '<label>Search</label><input id="sirQ" placeholder="Dolil no, seller, buyer, dag, file name..." value="'+esc(SIRFILES.q)+'" oninput="SIRFILES.q=this.value;sirFilesTable()">'+
+    '<div id="sirTable"></div></div>';
+  sirFilesTable();
+}
+function sirViewBtn(f,label){
+  return '<button class="ghost" onclick="openSirPdf(\''+esc(f.id)+'\',\''+esc(f.name).replace(/'/g,"\\'")+'\')">'+esc(label||'View')+'</button>';
+}
+function sirFilesTable(){
+  var d=SIRFILES.data,q=SIRFILES.q.toLowerCase(),box=$('sirTable');if(!box)return;
+  if(SIRFILES.sheet.indexOf('folder:')===0){
+    var folder=d.folders.filter(function(f){return 'folder:'+f.name===SIRFILES.sheet})[0];
+    var files=folder.files.filter(function(f){return !q||f.name.toLowerCase().indexOf(q)>=0});
+    box.innerHTML='<p class="muted">'+files.length+' file(s)</p><div class="scroll"><table><tr><th>File</th><th></th></tr>'+
+      files.map(function(f){return '<tr><td>'+esc(f.name)+'</td><td>'+sirViewBtn(f)+'</td></tr>'}).join('')+'</table></div>';
+    return;
+  }
+  var sheet=d.sheets.filter(function(s){return s.name===SIRFILES.sheet})[0];
+  var rows=sheet.rows.map(function(r,i){return {r:r,f:sheet.rowFiles[i]}})
+    .filter(function(x){return !q||x.r.join(' ').toLowerCase().indexOf(q)>=0});
+  box.innerHTML='<p class="muted">'+rows.length+' row(s)</p><div class="scroll"><table><tr>'+
+    sheet.headers.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'<th>PDF</th></tr>'+
+    rows.map(function(x){
+      var btns='';
+      if(x.f){
+        if(x.f.primary)btns+=sirViewBtn(x.f.primary);
+        (x.f.alternates||[]).forEach(function(a){btns+=' '+sirViewBtn(a,'Alt: '+a.name)});
+      }
+      return '<tr>'+x.r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'<td>'+(btns||'<span class="muted">—</span>')+'</td></tr>';
+    }).join('')+'</table></div>';
+}
+function openSirPdf(id,name){
+  closeSirPdf();
+  var m=document.createElement('div');m.className='sirfile-modal';m.id='sirPdfModal';
+  m.innerHTML='<div class="sirfile-box"><div class="sirfile-head"><b>'+esc(name)+'</b>'+
+    '<button class="ghost" onclick="closeSirPdf()">Close</button></div>'+
+    '<iframe src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview" allow="autoplay"></iframe></div>';
+  m.onclick=function(e){if(e.target===m)closeSirPdf()};
+  document.body.appendChild(m);
+}
+function closeSirPdf(){var m=$('sirPdfModal');if(m)m.remove()}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSirPdf()});
+
 /* ---- Documents ---- */
 function renderDocs(){
   var canFolder=S.user.role==='admin'||S.user.role==='manager';
