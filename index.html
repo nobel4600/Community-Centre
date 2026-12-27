@@ -43,40 +43,49 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .checks label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px;color:var(--text);cursor:pointer}
 .checks input{width:auto;padding:0}
 
-/* Lamp login (2026-11-20 design user loved) */
-.lamp-room{background:radial-gradient(ellipse at 30% 20%,#232a35 0,#11151c 45%,#07090d 100%);border-radius:14px;margin:14px 0;padding:34px 22px;min-height:560px;overflow:hidden;position:relative}
-.lamp-stage{display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap;position:relative;z-index:2}
+/* Lamp login — Animated Login Lamp reference: near-black room, golden lamp, dark card */
+.lamp-room{background:radial-gradient(ellipse at 28% 18%,#1a1a1e 0,#0d0d10 48%,#050506 100%);border:1px solid #1f1f24;border-radius:14px;margin:14px 0;padding:38px 26px;min-height:560px;overflow:hidden;position:relative;color:#f2f2f4}
+.lamp-room:before{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));pointer-events:none}
+.lamp-stage{display:flex;align-items:center;justify-content:center;gap:52px;flex-wrap:wrap;position:relative;z-index:2}
 .lamp-wrap{position:relative;width:300px;height:430px;flex:0 1 300px}
-.lamp-beam{position:absolute;left:118px;top:128px;width:340px;height:300px;background:linear-gradient(to bottom,rgba(255,196,86,.55),rgba(255,170,60,.14) 70%,transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
+.lamp-beam{position:absolute;left:96px;top:132px;width:380px;height:310px;background:linear-gradient(to bottom,rgba(255,183,71,.60),rgba(255,159,26,.20) 62%,transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
 .lamp-room.on .lamp-beam{opacity:1}
-.lamp-glow{position:absolute;left:78px;top:58px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,110,.85),rgba(255,170,60,.25) 55%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.lamp-glow{position:absolute;left:62px;top:44px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,130,.95),rgba(255,159,26,.38) 52%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
 .lamp-room.on .lamp-glow{opacity:1}
-.lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px}
-.lamp-bulb{fill:#3a3f47;transition:fill .5s ease}
-.lamp-room.on .lamp-bulb{fill:#ffd98a}
+.lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px;filter:brightness(.72) saturate(.85);transition:filter .6s ease}
+.lamp-room.on .lamp-svg{filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 22px rgba(255,159,26,.45))}
+.lamp-bulb{fill:#4a3a20;transition:fill .5s ease}
+.lamp-room.on .lamp-bulb{fill:#ffe3a3}
 #lampString{position:absolute;left:196px;top:118px;width:34px;height:150px;background:transparent;border:0;cursor:pointer;padding:0;z-index:5}
 #lampString:focus-visible{outline:2px solid #ffcf7d;outline-offset:4px;border-radius:8px}
-#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,#c9ced6 0 4px,#7d8592 4px 8px);transition:height .18s ease}
+#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,#d8b36a 0 4px,#8a6a2f 4px 8px);transition:height .18s ease}
 #lampString:active .string{height:118px}
-#lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3f5f8,#8b939f);box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.pull-hint{position:absolute;left:150px;top:282px;color:#e8edf4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
+#lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b8,#c98a1e);box-shadow:0 2px 6px rgba(0,0,0,.7)}
+.pull-hint{position:absolute;left:150px;top:282px;color:#e8e2d4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
 @keyframes hintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .lamp-room.on .pull-hint{opacity:.45;animation:none}
 .dust{position:absolute;border-radius:50%;background:rgba(255,220,160,.75);opacity:0;pointer-events:none}
 .lamp-room.on .dust{animation:dustFloat 5s ease-in-out infinite}
 @keyframes dustFloat{0%{opacity:0;transform:translateY(8px)}35%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
-.lamp-card{background:linear-gradient(180deg,#fffdf7,#fff6e3);border:1px solid #f0dcb2;border-radius:16px;padding:26px 26px 20px;width:380px;max-width:100%;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 60px rgba(255,190,90,.0);opacity:.07;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease;position:relative}
-.lamp-room.on .lamp-card{opacity:1;transform:none;pointer-events:auto;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 70px rgba(255,190,90,.35)}
-.lamp-card .welcome{font-size:27px;font-weight:bold;color:#1f3864;margin:0 0 2px}
-.lamp-card h2{color:#8a5a00;font-size:16px;font-weight:normal;margin:0 0 8px}
-.lamp-card input{border-color:#e3d3ae;background:#fffef9}
-.lamp-card input:focus{outline:2px solid #f2b64f;border-color:#f2b64f}
-.lamp-card button.primary{width:100%;background:linear-gradient(180deg,#f6b73c,#e08f12);color:#2a1a00;font-weight:bold;font-size:16px;padding:13px}
+.lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border:1px solid #2a2d36;border-radius:18px;padding:30px 28px 22px;width:390px;max-width:100%;color:#f2f2f4;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 60px rgba(255,159,26,0);opacity:.06;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .65s ease,transform .65s ease,box-shadow .65s ease;position:relative}
+.lamp-room.on .lamp-card{opacity:1;transform:none;pointer-events:auto;box-shadow:0 22px 55px rgba(0,0,0,.75),0 0 72px rgba(255,159,26,.28)}
+.win-dots{position:absolute;top:16px;right:18px;display:flex;gap:7px}
+.win-dots i{width:11px;height:11px;border-radius:50%;display:block}
+.win-dots .d-r{background:#ff5f57}.win-dots .d-y{background:#febc2e}.win-dots .d-g{background:#28c840}.win-dots .d-b{background:#2f7cf6}
+.lamp-card .welcome{font-size:30px;font-weight:800;color:#ffffff;margin:0 0 2px;letter-spacing:.2px}
+.lamp-card h2{color:#f5b83d;font-size:16px;font-weight:600;margin:0 0 10px}
+.lamp-card label{color:#c9ccd4}
+.lamp-card input{border:1px solid #33363f;background:#0e0f13;color:#f5f5f7;border-radius:10px}
+.lamp-card input::placeholder{color:#6f7480}
+.lamp-card input:focus{outline:2px solid #ff9f1a;border-color:#ff9f1a}
+.lamp-card .muted{color:#9aa0ab}
+.lamp-card button.primary{width:100%;background:linear-gradient(180deg,#ffb03a,#ff7a00);border:0;color:#ffffff;font-weight:800;font-size:16px;padding:14px;border-radius:10px;box-shadow:0 8px 22px rgba(255,122,0,.35)}
+.lamp-card button.primary:hover{filter:brightness(1.07)}
 .lamp-success{display:none;text-align:center;padding:26px 6px}
 .lamp-success .tick{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#1e7d46;color:#fff;font-size:42px;line-height:74px;animation:tickPop .45s ease}
-.lamp-success b{font-size:21px;color:#1e7d46}
+.lamp-success b{font-size:21px;color:#4cc38a}
 @keyframes tickPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-@media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:8px}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
+@media(max-width:760px){.lamp-room{padding:22px 14px;min-height:0}.lamp-stage{gap:6px;flex-direction:column}.lamp-wrap{height:360px;transform:scale(.86);margin:-24px 0}.lamp-card{width:100%}}
 @media(max-width:640px){body{font-size:14px}header h1{font-size:17px}header .credit-name{font-size:19px}.wrap{padding:10px}}
 
 /* Hero floating shapes (CSS only) */
@@ -127,12 +136,12 @@ body.dark .badge{background:#22344d;color:var(--text)}
 body.dark .folder .fname{color:#9ec5ef}
 body.dark a{color:#8ec5ff}
 body.dark .lamp-theme{background:rgba(21,31,46,.94);color:#e8eef6;border-color:#3a4f6b}
-body.dark .lamp-card{background:linear-gradient(180deg,#2a2118,#1d1710);border-color:#6b5322;color:#fff3d6}
-body.dark .lamp-card .welcome{color:#fff3d6}
-body.dark .lamp-card h2{color:#ffcf7d}
-body.dark .lamp-card label{color:#d8c49a}
-body.dark .lamp-card input{border-color:#6b5322;background:#14100b;color:#fff3d6}
-body.dark .lamp-card .muted{color:#cbbd9d}
+body.dark .lamp-card{background:linear-gradient(180deg,#1a1c22,#121318);border-color:#2a2d36;color:#f2f2f4}
+body.dark .lamp-card .welcome{color:#ffffff}
+body.dark .lamp-card h2{color:#f5b83d}
+body.dark .lamp-card label{color:#c9ccd4}
+body.dark .lamp-card input{border-color:#33363f;background:#0e0f13;color:#f5f5f7}
+body.dark .lamp-card .muted{color:#9aa0ab}
 
 /* Mode select after every fresh login */
 #modeSelect{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,15,35,.72)}
@@ -297,15 +306,23 @@ body.logged-in header{display:none}
     <div class="lamp-stage">
       <div class="lamp-wrap" aria-hidden="false">
         <div class="lamp-glow"></div><div class="lamp-beam"></div>
-        <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Desk lamp">
-          <ellipse cx="150" cy="404" rx="92" ry="14" fill="#05070a"/>
-          <path d="M78 404 L96 372 L204 372 L222 404 Z" fill="#14181f" stroke="#2b323d"/>
-          <rect x="143" y="196" width="14" height="180" rx="6" fill="#171c24" stroke="#2b323d"/>
-          <path d="M150 210 L150 150" stroke="#171c24" stroke-width="14" stroke-linecap="round"/>
-          <path d="M88 148 L118 58 L182 58 L212 148 Z" fill="#10141b" stroke="#333c49" stroke-width="2"/>
-          <ellipse cx="150" cy="148" rx="62" ry="10" fill="#1b212b"/>
-          <circle class="lamp-bulb" cx="150" cy="150" r="17"/>
-          <rect x="132" y="44" width="36" height="16" rx="6" fill="#171c24" stroke="#2b323d"/>
+        <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Golden desk lamp">
+          <defs>
+            <linearGradient id="goldShade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe1a0"/><stop offset=".45" stop-color="#f5b83d"/><stop offset="1" stop-color="#c97e10"/>
+            </linearGradient>
+            <linearGradient id="goldStem" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8a5a10"/><stop offset=".5" stop-color="#e8a93c"/><stop offset="1" stop-color="#7a4d0c"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="150" cy="404" rx="96" ry="14" fill="#000000"/>
+          <path d="M74 404 L94 370 L206 370 L226 404 Z" fill="url(#goldStem)" stroke="#5e3d08"/>
+          <rect x="142" y="196" width="16" height="180" rx="7" fill="url(#goldStem)" stroke="#5e3d08"/>
+          <path d="M150 212 L150 150" stroke="#c98a1e" stroke-width="15" stroke-linecap="round"/>
+          <path d="M84 150 L116 54 L184 54 L216 150 Z" fill="url(#goldShade)" stroke="#8a5a10" stroke-width="2"/>
+          <ellipse cx="150" cy="150" rx="66" ry="11" fill="#ffcf7d"/>
+          <circle class="lamp-bulb" cx="150" cy="152" r="17"/>
+          <rect x="130" y="40" width="40" height="17" rx="7" fill="url(#goldStem)" stroke="#5e3d08"/>
         </svg>
         <span class="dust" style="left:150px;top:210px;width:5px;height:5px"></span>
         <span class="dust" style="left:205px;top:260px;width:4px;height:4px;animation-delay:1.2s"></span>
@@ -315,6 +332,7 @@ body.logged-in header{display:none}
         <div class="pull-hint" id="pullHint">Pull the string</div>
       </div>
       <div class="lamp-card" id="lampCard">
+        <div class="win-dots" aria-hidden="true"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i><i class="d-b"></i></div>
         <div id="authForm">
           <div class="welcome">Welcome</div>
           <h2 id="authTitle">Log in</h2>
