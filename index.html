@@ -1033,7 +1033,7 @@ var DOC_FIELDS=[['name','Doctor name','text'],['phone','Phone','tel'],['bkash','
 function renderDoctors(){
   var ed=S.editing.doctors;
   $('view-doctors').innerHTML=
-    '<div class="card"><h2>Marketing - Doctors</h2>'+staffNote()+
+    '<div class="card"><h2>Marketing Information - Doctors</h2>'+staffNote()+
     '<p class="muted">Doctor list collected by marketing: name, phone, bKash, district / upazila / union / pourashava and chamber. Search by name, phone or area.</p>'+
     '<h3>'+(ed?'Edit doctor':'Add doctor')+'</h3>'+
     '<div class="row">'+DOC_FIELDS.map(function(f){return fieldHtml('doc',f,ed?ed[f[0]]:'')}).join('')+'</div>'+
