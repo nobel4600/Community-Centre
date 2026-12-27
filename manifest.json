@@ -1,15 +1,24 @@
 {
-  "name": "North Star Community Center",
-  "short_name": "North Star",
-  "description": "Community Center management system",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
   "background_color": "#1f3864",
-  "theme_color": "#1f3864",
+  "description": "Community Center management system",
+  "display": "standalone",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "North Star Community Center",
+  "scope": "./",
+  "short_name": "North Star",
+  "start_url": "./",
+  "theme_color": "#1f3864"
 }
