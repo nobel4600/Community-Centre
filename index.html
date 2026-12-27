@@ -816,7 +816,7 @@ function bizType(){
 }
 function bizName(){var b=S.businesses.filter(function(x){return x.id===S.biz})[0];return b?b.name:S.biz}
 function loadDropdowns(){return api('getDropdowns',{businessId:S.biz}).then(function(d){S.dropdowns=d}).catch(function(){})}
-var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['sirfiles',"Sir's Files"],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
+var VIEWS=[['dashboard','Dashboard'],['transactions','Transactions'],['bookings','Bookings'],['materials','Materials'],['loans','Loans'],['investments','Investments'],['land','Land File'],['sirfiles',"All Dolil PDF"],['doctors','Doctors'],['patients','Patients'],['documents','Documents'],['reports','Reports'],['database','All Database'],['users','Users'],['settings','Settings']];
 /* Tabs belong to the selected business: pick Community Center and only
    its tabs show; Finance has no Bookings/Materials; Land & Property
    shows the Land File instead of Transactions. Land File additionally
@@ -1528,22 +1528,22 @@ function sendLandDoc(file,linkedId){
   reader.readAsDataURL(file);
 }
 
-/* ---- Sir's Files: land records sheet + dolil/khatiyan PDFs, in-page ---- */
+/* ---- All Dolil PDF: land records sheet + dolil/khatiyan PDFs, in-page ---- */
 var SIRFILES={data:null,sheet:'dolils',q:''};
 function renderSirFiles(){
   var el=$('view-sirfiles');
   if(!SIRFILES.data){
-    el.innerHTML='<div class="card"><h2>Sir\'s Files</h2><p class="muted">Loading land records...</p></div>';
+    el.innerHTML='<div class="card"><h2>All Dolil PDF</h2><p class="muted">Loading land records...</p></div>';
     fetch('land-records.json').then(function(r){if(!r.ok)throw new Error('not found');return r.json()})
       .then(function(d){SIRFILES.data=d;renderSirFiles()})
-      .catch(function(){el.innerHTML='<div class="card"><h2>Sir\'s Files</h2><p class="muted">Land records data file (land-records.json) is not available on this copy of the site.</p></div>'});
+      .catch(function(){el.innerHTML='<div class="card"><h2>All Dolil PDF</h2><p class="muted">Land records data file (land-records.json) is not available on this copy of the site.</p></div>'});
     return;
   }
   var d=SIRFILES.data;
   var tabs=d.sheets.map(function(s){return s.name}).concat(d.folders.map(function(f){return 'folder:'+f.name}));
   var labels={};d.sheets.forEach(function(s){labels[s.name]=s.name});
   d.folders.forEach(function(f){labels['folder:'+f.name]=f.name+' ('+f.files.length+')'});
-  el.innerHTML='<div class="card"><h2>Sir\'s Files</h2>'+
+  el.innerHTML='<div class="card"><h2>All Dolil PDF</h2>'+
     '<p class="muted">'+esc(d.source)+' — sheet and dolil PDFs open inside this page.</p>'+
     '<div class="sheet-tabs">'+tabs.map(function(t){
       return '<button class="'+(SIRFILES.sheet===t?'on':'')+'" onclick="SIRFILES.sheet=\''+esc(t)+'\';renderSirFiles()">'+esc(labels[t])+'</button>'}).join('')+'</div>'+
