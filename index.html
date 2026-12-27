@@ -336,6 +336,7 @@ header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgb
 .grid{gap:14px}
 .stat{background:linear-gradient(160deg,#f4f8ff,#eaf1fb);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .stat b{font-size:24px;color:var(--navy)}
+.stat.clickable{cursor:pointer}
 body.dark header{background:#0d192b;box-shadow:0 1px 10px rgba(0,0,0,.5)}
 body.dark .app-logo{color:var(--text)}
 body.dark #main nav{box-shadow:0 4px 18px rgba(0,0,0,.4)}
@@ -1140,20 +1141,50 @@ function loadDashboard(){
         .catch(function(){setDeeds(147)});
       return;
     }
+    S.cache.dueBookings=d.dueBookings||[];
     el.innerHTML=extraStats+'<div class="card"><h2>'+esc(bizName())+'</h2>'+staffNote()+
       '<div class="grid">'+
-      stat(fin?'Balance remaining':'Total cash balance',money(d.totalCashBalance))+
-      stat(fin?'Total In (Sir gave)':'Total income',money(d.totalIncome))+
-      stat(fin?'Total Out (spent)':'Total expense',money(d.totalExpense))+
-      stat('This month '+(fin?'In':'income'),money(d.monthIncome))+
-      stat('This month '+(fin?'Out':'expense'),money(d.monthExpense))+
-      '</div></div>'+
+      stat(fin?'Balance remaining':'Total cash balance',money(d.totalCashBalance),"showDashList('balance')")+
+      stat(fin?'Total In (Sir gave)':'Total income',money(d.totalIncome),"showDashList('income')")+
+      stat(fin?'Total Out (spent)':'Total expense',money(d.totalExpense),"showDashList('expense')")+
+      stat('This month '+(fin?'In':'income'),money(d.monthIncome),"showDashList('monthIncome')")+
+      stat('This month '+(fin?'Out':'expense'),money(d.monthExpense),"showDashList('monthExpense')")+
+      (S.biz==='community-center'?stat('Total due',money(d.totalDue),"showDashList('due')"):'')+
+      '</div><div id="dashDetail"></div></div>'+
       (partners?'<div class="card"><h3>'+(fin?'Received by':'Partner totals')+'</h3><div class="scroll"><table><tr><th>Name</th><th>Net</th></tr>'+partners+'</table></div></div>':'')+
       '<div class="card"><h3>Recent transactions</h3><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+(recent||'<tr><td colspan="6" class="muted">No entries yet.</td></tr>')+'</table></div></div>'+
       (bookings?'<div class="card"><h3>Upcoming bookings</h3><div class="scroll"><table><tr><th>Date</th><th>Customer</th><th>Hall</th><th>Due</th></tr>'+bookings+'</table></div></div>':'');
   }).catch(fail);
 }
-function stat(label,val){return '<div class="stat">'+esc(label)+'<b>'+esc(val)+'</b></div>'}
+function stat(label,val,onclick){return '<div class="stat'+(onclick?' clickable" onclick="'+onclick+'" title="Click to see list':'')+'">'+esc(label)+'<b>'+esc(val)+'</b></div>'}
+function showDashList(kind){
+  var box=$('dashDetail');if(!box)return;
+  var fin=S.biz==='sirs-finance';
+  var titles={balance:fin?'Balance remaining':'Total cash balance',income:fin?'Total In (Sir gave)':'Total income',expense:fin?'Total Out (spent)':'Total expense',monthIncome:'This month '+(fin?'In':'income'),monthExpense:'This month '+(fin?'Out':'expense'),due:'Total due'};
+  if(kind==='due'){
+    var due=S.cache.dueBookings||[];
+    box.innerHTML='<h3 style="margin-top:16px">'+titles.due+' ('+due.length+')</h3><div class="scroll"><table><tr><th>#</th><th>Customer</th><th>Event date</th><th>Receipt no</th><th>Due</th></tr>'+
+      (due.map(function(b,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(b.customerName)+'</td><td>'+esc(fmtDateRange(b))+'</td><td>'+esc(b.receiptNo||'-')+'</td><td>'+money(b.dueAmount)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="muted">No due bookings.</td></tr>')+'</table></div>';
+    return;
+  }
+  box.innerHTML='<h3 style="margin-top:16px">'+esc(titles[kind]||kind)+'</h3><p class="muted">Loading...</p>';
+  var p={businessId:S.biz,limit:500,offset:0};
+  if(kind==='income'||kind==='monthIncome')p.type='income';
+  if(kind==='expense'||kind==='monthExpense')p.type='expense';
+  if(kind==='monthIncome'||kind==='monthExpense')p.month=today().slice(0,7);
+  var all=[];
+  function fetchPage(){
+    api('listTransactions',p).then(function(r){
+      all=all.concat(r.items||[]);
+      if(all.length<(r.total||0)){p.offset=all.length;fetchPage();return}
+      box.innerHTML='<h3 style="margin-top:16px">'+esc(titles[kind]||kind)+' ('+all.length+')</h3><div class="scroll"><table><tr><th>#</th><th>Date</th><th>Description</th><th>Category</th><th>Amount</th>'+(kind==='balance'?'<th>Balance</th>':'')+'</tr>'+
+        (all.map(function(r,i){var ta=txTypeAmt(r);var label=ta.type==='income'?(fin?'In':'Income'):(fin?'Out':'Expense');
+          return '<tr><td>'+(i+1)+'</td><td>'+esc(fmtDate(r['Date']))+'</td><td>'+esc(r['Description'])+(r['Notes']?'<div class="muted">'+esc(fmtTextDates(r['Notes']))+'</div>':'')+'</td><td>'+esc(r['Category'])+(r['Sub Category']?' / '+esc(r['Sub Category']):'')+'</td><td class="'+(ta.type==='income'?'in':'out')+'">'+label+'<br>'+money(ta.amount)+'</td>'+(kind==='balance'?'<td>'+money(r['Total cash balance'])+'</td>':'')+'</tr>'}).join('')||
+        '<tr><td colspan="'+(kind==='balance'?6:5)+'" class="muted">No entries.</td></tr>')+'</table></div>';
+    }).catch(fail);
+  }
+  fetchPage();
+}
 function txTypeAmt(r){
   var deb=Number(r['Debited'])||0,cred=Number(r['Credited'])||0;
   var debitIs=S.settings.debitIs||'expense';
