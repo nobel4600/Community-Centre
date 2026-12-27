@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .lamp-room[data-lamp="cyan"]{--lamp:#00c2d8;--lamp-rgb:0,194,216;--lamp-light:#c2f5fb;--lamp-pale:#dcfaff;--lamp-mid:#33d6ea;--lamp-dark:#009db3;--lamp-deep:#006b7a;--lamp-btn1:#33d6ea;--lamp-btn2:#0090a6}
 .lamp-room[data-lamp="green"]{--lamp:#22c55e;--lamp-rgb:34,197,94;--lamp-light:#c8f7d6;--lamp-pale:#dcfce7;--lamp-mid:#4ade80;--lamp-dark:#16a34a;--lamp-deep:#0f6b32;--lamp-btn1:#4ade80;--lamp-btn2:#16a34a}
 .lamp-stop-light{stop-color:var(--lamp-light)}.lamp-stop-mid{stop-color:var(--lamp-mid)}.lamp-stop-dark{stop-color:var(--lamp-dark)}.lamp-stop-deep{stop-color:var(--lamp-deep)}
-.lamp-shade{stroke:var(--lamp-deep)}.lamp-stem{stroke:var(--lamp-deep)}.lamp-rim{fill:var(--lamp-pale)}.lamp-arm{stroke:var(--lamp-dark)}
+.lamp-reflector{transition:opacity .6s ease}.lamp-room:not(.on) .lamp-reflector{opacity:.28}.lamp-rimline{stroke:var(--lamp-mid);transition:opacity .6s ease}.lamp-room:not(.on) .lamp-rimline{opacity:.3}
 .lamp-colours{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
 .lamp-colours .lc-label{color:#c9ccd4;font-size:13px;font-weight:700;letter-spacing:.4px;margin-right:2px}
 .lamp-colour{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
@@ -66,24 +66,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .lamp-colour[data-colour="blue"]{background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f7cf6 70%);color:#2f7cf6}
 .lamp-colour[data-colour="cyan"]{background:radial-gradient(circle at 35% 30%,#c2f5fb,#00c2d8 70%);color:#00c2d8}
 .lamp-colour[data-colour="green"]{background:radial-gradient(circle at 35% 30%,#c8f7d6,#22c55e 70%);color:#22c55e}
-.lamp-room{background:radial-gradient(ellipse at 28% 18%,#1a1a1e 0,#0d0d10 48%,#050506 100%);border:1px solid #1f1f24;border-radius:14px;margin:14px 0;padding:38px 26px;min-height:560px;overflow:hidden;position:relative;color:#f2f2f4}
+.lamp-room{background:radial-gradient(ellipse at 30% 22%,#1a1a1e 0,#0d0d10 48%,#050506 100%);transition:background .8s ease;border:1px solid #1f1f24;border-radius:14px;margin:14px 0;padding:38px 26px;min-height:560px;overflow:hidden;position:relative;color:#f2f2f4}
+.lamp-room.on{background:radial-gradient(ellipse at 32% 24%,rgba(var(--lamp-rgb),.30) 0,rgba(var(--lamp-rgb),.12) 42%,#070708 78%)}
 .lamp-room:before{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));pointer-events:none}
 .lamp-stage{display:flex;align-items:center;justify-content:center;gap:52px;flex-wrap:wrap;position:relative;z-index:2}
 .lamp-wrap{position:relative;width:300px;height:430px;flex:0 1 300px}
-.lamp-beam{position:absolute;left:96px;top:132px;width:380px;height:310px;background:linear-gradient(to bottom,rgba(var(--lamp-rgb),.60),rgba(var(--lamp-rgb),.20) 62%,transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
+.lamp-beam{position:absolute;left:128px;top:148px;width:320px;height:270px;background:linear-gradient(to bottom,rgba(var(--lamp-rgb),.42),rgba(var(--lamp-rgb),.14) 62%,transparent);clip-path:polygon(28% 0,52% 0,92% 100%,6% 100%);opacity:0;transition:opacity .7s ease;pointer-events:none;filter:blur(2px)}
 .lamp-room.on .lamp-beam{opacity:1}
-.lamp-glow{position:absolute;left:62px;top:44px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(var(--lamp-rgb),.95),rgba(var(--lamp-rgb),.38) 52%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.lamp-glow{position:absolute;left:58px;top:26px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(var(--lamp-rgb),.95),rgba(var(--lamp-rgb),.38) 52%,transparent 72%);opacity:0;transition:opacity .7s ease;pointer-events:none}
 .lamp-room.on .lamp-glow{opacity:1}
-.lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px;filter:brightness(.72) saturate(.85);transition:filter .6s ease}
+.lamp-svg{position:absolute;left:0;top:0;width:300px;height:430px;filter:brightness(.82) saturate(.9);transition:filter .6s ease}
 .lamp-room.on .lamp-svg{filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 22px rgba(var(--lamp-rgb),.45))}
 .lamp-bulb{fill:#4a3a20;transition:fill .5s ease}
 .lamp-room.on .lamp-bulb{fill:var(--lamp-pale)}
-#lampString{position:absolute;left:196px;top:118px;width:34px;height:150px;background:transparent;border:0;cursor:pointer;padding:0;z-index:5}
+#lampString{position:absolute;left:201px;top:158px;width:34px;height:118px;background:transparent;border:0;cursor:pointer;padding:0;z-index:5}
 #lampString:focus-visible{outline:2px solid var(--lamp-pale);outline-offset:4px;border-radius:8px}
-#lampString .string{display:block;width:2px;height:104px;margin:0 auto;background:repeating-linear-gradient(to bottom,var(--lamp-mid) 0 4px,var(--lamp-deep) 4px 8px);transition:height .18s ease}
-#lampString:active .string{height:118px}
+#lampString .string{display:block;width:2px;height:76px;margin:0 auto;background:repeating-linear-gradient(to bottom,var(--lamp-mid) 0 4px,var(--lamp-deep) 4px 8px);transition:height .18s ease}
+#lampString:active .string{height:90px}
 #lampString .knob{display:block;width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--lamp-pale),var(--lamp-dark));box-shadow:0 2px 6px rgba(0,0,0,.7)}
-.pull-hint{position:absolute;left:150px;top:282px;color:#e8e2d4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
+.pull-hint{position:absolute;left:138px;top:292px;color:#e8e2d4;font-size:14px;letter-spacing:.4px;opacity:.92;animation:hintFloat 1.8s ease-in-out infinite;white-space:nowrap}
 @keyframes hintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .lamp-room.on .pull-hint{opacity:.45;animation:none}
 .dust{position:absolute;border-radius:50%;background:rgba(var(--lamp-rgb),.75);opacity:0;pointer-events:none}
@@ -328,23 +329,43 @@ body.logged-in header{display:none}
     <div class="lamp-stage">
       <div class="lamp-wrap" aria-hidden="false">
         <div class="lamp-glow"></div><div class="lamp-beam"></div>
-        <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Golden desk lamp">
+        <svg class="lamp-svg" viewBox="0 0 300 430" role="img" aria-label="Desk lamp">
           <defs>
-            <linearGradient id="goldShade" x1="0" y1="0" x2="1" y2="1">
-              <stop class="lamp-stop-light" offset="0"/><stop class="lamp-stop-mid" offset=".45"/><stop class="lamp-stop-dark" offset="1"/>
+            <linearGradient id="metalArm" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#3e434a"/><stop offset=".5" stop-color="#7a828e"/><stop offset="1" stop-color="#24272c"/>
             </linearGradient>
-            <linearGradient id="goldStem" x1="0" y1="0" x2="1" y2="0">
-              <stop class="lamp-stop-deep" offset="0"/><stop class="lamp-stop-mid" offset=".5"/><stop class="lamp-stop-deep" offset="1"/>
+            <linearGradient id="brassJoint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe299"/><stop offset=".45" stop-color="#c99738"/><stop offset=".85" stop-color="#8a5915"/><stop offset="1" stop-color="#f5d38a"/>
             </linearGradient>
+            <linearGradient id="shadeExterior" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#343840"/><stop offset=".4" stop-color="#21252a"/><stop offset="1" stop-color="#121417"/>
+            </linearGradient>
+            <linearGradient id="shadeHighlight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".42" stop-color="#ffffff" stop-opacity=".14"/><stop offset=".72" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="shadeRim" x1="0" y1="0" x2="1" y2="0">
+              <stop class="lamp-stop-light" offset="0"/><stop class="lamp-stop-mid" offset=".5"/><stop class="lamp-stop-dark" offset="1"/>
+            </linearGradient>
+            <radialGradient id="reflector" cx="50%" cy="38%" r="65%">
+              <stop class="lamp-stop-light" offset="0"/><stop class="lamp-stop-mid" offset=".55"/><stop class="lamp-stop-dark" offset="1"/>
+            </radialGradient>
           </defs>
-          <ellipse cx="150" cy="404" rx="96" ry="14" fill="#000000"/>
-          <path d="M74 404 L94 370 L206 370 L226 404 Z" class="lamp-stem" fill="url(#goldStem)"/>
-          <rect x="142" y="196" width="16" height="180" rx="7" class="lamp-stem" fill="url(#goldStem)"/>
-          <path class="lamp-arm" d="M150 212 L150 150" stroke-width="15" stroke-linecap="round"/>
-          <path class="lamp-shade" d="M84 150 L116 54 L184 54 L216 150 Z" fill="url(#goldShade)" stroke-width="2"/>
-          <ellipse class="lamp-rim" cx="150" cy="150" rx="66" ry="11"/>
-          <circle class="lamp-bulb" cx="150" cy="152" r="17"/>
-          <rect x="130" y="40" width="40" height="17" rx="7" class="lamp-stem" fill="url(#goldStem)"/>
+          <ellipse cx="112" cy="400" rx="90" ry="13" fill="#000000" opacity=".85"/>
+          <ellipse cx="102" cy="392" rx="58" ry="11" fill="#0e0f12" stroke="#2b2e34" stroke-width="1.5"/>
+          <ellipse cx="102" cy="386" rx="43" ry="8" fill="#1d1f24"/>
+          <path d="M102 384 L88 330" stroke="url(#metalArm)" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M88 330 L76 262" stroke="url(#metalArm)" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M76 262 L120 134" stroke="url(#metalArm)" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="88" cy="330" r="9" fill="url(#brassJoint)"/><circle cx="88" cy="330" r="3.4" fill="#5c3d0e"/>
+          <circle cx="76" cy="262" r="9" fill="url(#brassJoint)"/><circle cx="76" cy="262" r="3.4" fill="#5c3d0e"/>
+          <g transform="rotate(17 172 138)">
+            <rect x="156" y="74" width="22" height="18" rx="6" fill="#191b1f" stroke="#33373f"/>
+            <path d="M106 146 A62 60 0 0 1 230 146 Z" fill="url(#shadeExterior)"/>
+            <path d="M106 146 A62 60 0 0 1 230 146 Z" fill="url(#shadeHighlight)"/>
+            <ellipse class="lamp-reflector" cx="168" cy="146" rx="62" ry="14" fill="url(#reflector)"/>
+            <ellipse class="lamp-bulb" cx="176" cy="148" rx="27" ry="8"/>
+            <path class="lamp-rimline" d="M106 146 A62 14 0 0 0 230 146" fill="none" stroke="url(#shadeRim)" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
         </svg>
         <span class="dust" style="left:150px;top:210px;width:5px;height:5px"></span>
         <span class="dust" style="left:205px;top:260px;width:4px;height:4px;animation-delay:1.2s"></span>
