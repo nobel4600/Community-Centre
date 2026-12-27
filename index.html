@@ -294,6 +294,12 @@ header{background:#fff;color:#1c2733;padding:12px 26px;box-shadow:0 1px 10px rgb
 .app-hero .shape.s6{right:25%;bottom:14%}
 .app-hero .shape.s7{width:26px;height:26px;left:37%;bottom:8%}
 .app-hero .shape.s8{width:46px;height:46px;right:35%;top:7%}
+.app-hero .shape.hero-icon{background:none;border:0;transform:none;color:rgba(140,185,255,.46)}
+.app-hero .shape.hero-icon:before,.app-hero .shape.hero-icon:after{content:none}
+.app-hero .shape.hero-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.app-hero .shape.hero-icon .icon-fill{fill:currentColor;stroke:none}
+.app-hero .shape.s3.hero-icon{color:rgba(120,165,245,.30)}
+.app-hero .shape.s6.hero-icon{width:34px;height:34px;transform:scale(.7)}
 #main nav{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgba(16,32,64,.08);padding:10px;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:16px 0 4px}
 #main nav button{flex:none;border-radius:20px;padding:9px 16px;font-weight:600;color:var(--text)}
 #main nav button:hover{border-color:#0b84e3;color:#0b84e3}
@@ -419,10 +425,10 @@ body.dark #view-sirfiles th{background:#1d2c44;color:var(--text)}
   <button type="button" id="menuBtn" onclick="toggleSidebar()" aria-label="Open menu">&#9776; Menu</button>
 </header>
 <section id="appHero" class="app-hero hidden" aria-label="Welcome">
-  <span class="shape square s1"></span><span class="shape circle s2"></span>
-  <span class="shape ring s3"></span><span class="shape square s4"></span>
-  <span class="shape plus s5"></span><span class="shape plus s6"></span>
-  <span class="shape circle s7"></span><span class="shape ring s8"></span>
+  <span class="shape hero-icon s1" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 28 32 10l24 18"/><path d="M14 25v29h36V25"/><path d="M26 54V39h12v15"/><path d="M20 32h5M39 32h5M20 40h5M39 40h5"/></svg></span><span class="shape hero-icon s2" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><path d="M32 20v24M20 32h24"/></svg></span>
+  <span class="shape hero-icon s3" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 57S14 42 14 27a18 18 0 1 1 36 0c0 15-18 30-18 30Z"/><circle cx="32" cy="27" r="7"/><path d="M9 60h46" stroke-dasharray="4 5"/></svg></span><span class="shape hero-icon s4" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="8"/><path d="M8 54c1-11 7-17 16-17s15 6 16 17"/><circle cx="46" cy="25" r="6"/><path d="M43 38c7 0 12 6 13 16"/></svg></span>
+  <span class="shape hero-icon s5" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="icon-fill" d="M25 9h14v16h16v14H39v16H25V39H9V25h16Z"/></svg></span><span class="shape hero-icon s6" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><path d="M32 15v34M41 23c-2-3-5-4-9-4-6 0-10 3-10 8 0 12 20 6 20 16 0 5-4 8-10 8-4 0-7-2-9-5"/></svg></span>
+  <span class="shape hero-icon s7" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M9 27v12h8l24 14V13L17 27H9Z"/><path d="M17 39v9a5 5 0 0 0 10 0v-4"/><path d="M48 24c3 4 3 12 0 16M53 19c6 7 6 19 0 26"/></svg></span><span class="shape hero-icon s8" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="18" width="52" height="30" rx="4"/><circle cx="32" cy="33" r="8"/><path d="M32 28v10M36 30c-1-1-2-2-4-2-3 0-5 1-5 3 0 5 9 3 9 7 0 2-2 3-4 3-2 0-3-1-4-2M13 26h.01M51 40h.01"/></svg></span>
   <div class="app-hero-inner">
     <h2>Welcome</h2>
     <p class="app-eyebrow">Popular Administration System</p>
