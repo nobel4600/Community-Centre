@@ -401,6 +401,48 @@ body.dark #view-sirfiles th{background:#1d2c44;color:var(--text)}
 .scroll th{position:sticky;top:0;z-index:2;background:#e3ebf5;color:var(--navy)}
 body.dark .scroll th{background:#1d2c44;color:var(--text)}
 .pay-box{background:var(--card);color:var(--text);border-radius:14px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+/* Booking receipt / invoice (always white paper, print-ready) */
+.receipt-box{background:#eef2f7;border-radius:14px;width:min(680px,100%);max-height:94vh;overflow:auto;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.receipt-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.receipt-toolbar .rt-btns{display:flex;flex-wrap:wrap;gap:8px}
+.receipt-paper{background:#fff;color:#1c2733;border-radius:6px;padding:34px 36px 26px;box-shadow:0 4px 18px rgba(10,30,60,.14);font-size:14px;line-height:1.5;position:relative;overflow:hidden}
+.receipt-paper:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#0b1e44,#2e75b6 55%,#e8a33d)}
+.rc-head{text-align:center;border-bottom:2px solid #1f3864;padding-bottom:14px;margin-bottom:16px}
+.rc-head h2{margin:0;font-size:25px;color:#1f3864;letter-spacing:.2px}
+.rc-head .rc-sub{color:#66788a;font-size:13px;margin-top:3px}
+.rc-title{display:inline-block;margin-top:10px;background:#1f3864;color:#fff;font-weight:700;letter-spacing:2.5px;font-size:12px;padding:5px 18px;border-radius:20px}
+.rc-meta{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:space-between;color:#44586e;font-size:13px;margin-bottom:14px}
+.rc-meta b{color:#1c2733}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 26px;margin-bottom:16px}
+.rc-grid .rc-lab{color:#66788a;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.rc-grid .rc-val{font-weight:700;font-size:15px}
+.rc-table{width:100%;border-collapse:collapse;margin:6px 0 14px}
+.rc-table th{background:#e3ebf5;color:#1f3864;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:8px;border:1px solid #c3d2e4;text-align:left}
+.rc-table td{padding:8px;border:1px solid #d9e2ec;vertical-align:top}
+.rc-table .rc-num{text-align:right;white-space:nowrap;font-weight:600}
+.rc-totals{margin-left:auto;width:min(300px,100%)}
+.rc-totals table{width:100%;border-collapse:collapse}
+.rc-totals td{padding:6px 8px;border-bottom:1px solid #e4ebf3}
+.rc-totals .rc-num{text-align:right;white-space:nowrap;font-weight:700}
+.rc-totals tr.rc-grand td{border-top:2px solid #1f3864;border-bottom:0;font-size:16px;color:#1f3864}
+.rc-status{display:inline-block;font-weight:800;letter-spacing:1.5px;font-size:13px;padding:6px 16px;border-radius:6px;border:2px solid}
+.rc-status.paid{color:#1e7d46;border-color:#1e7d46;background:#e6f4ea}
+.rc-status.due{color:#b3261e;border-color:#b3261e;background:#fdecea}
+.rc-sign{display:flex;flex-wrap:wrap;gap:34px;justify-content:space-between;margin-top:52px}
+.rc-sign div{flex:1;min-width:170px;border-top:1px solid #44586e;padding-top:6px;color:#44586e;font-size:13px;text-align:center}
+.rc-foot{text-align:center;color:#66788a;font-size:12px;margin-top:26px;border-top:1px solid #e4ebf3;padding-top:12px}
+.rc-foot .rc-credit{font-size:11px;margin-top:4px}
+.rc-foot .rc-credit b{font-family:"Dancing Script","Allura",cursive;font-size:17px;color:#1f3864}
+@media(max-width:560px){.receipt-paper{padding:26px 18px 20px}.rc-grid{grid-template-columns:1fr}.rc-head h2{font-size:21px}}
+@media print{
+  @page{margin:11mm}
+  body>*:not(#receiptModal){display:none!important}
+  #receiptModal{position:static!important;background:none!important;padding:0!important;display:block!important}
+  .receipt-toolbar{display:none!important}
+  .receipt-box{background:none!important;box-shadow:none!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important;border-radius:0!important}
+  .receipt-paper{box-shadow:none!important;border-radius:0!important;padding:8px 4px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style>
 </head>
 <body>
@@ -1198,7 +1240,7 @@ function loadEntity(key){
           var v=col[2]==='paidTotal'?bookingPaidTotal(x):col[2]==='dueCalc'?bookingDue(x):x[col[0]];
           return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):esc(v))+'</td>'}).join('')+
           '<td><button class="ghost" onclick="editEntity(\''+key+'\',\''+esc(x.id)+'\')">Edit</button> '+
-          (key==='bookings'?'<button class="ghost" onclick="payBooking(\''+esc(x.id)+'\')">'+(bookingDue(x)>0?'Pay':'Payments')+'</button> ':'')+
+          (key==='bookings'?'<button class="ghost" onclick="payBooking(\''+esc(x.id)+'\')">'+(bookingDue(x)>0?'Pay':'Payments')+'</button> <button class="ghost" onclick="bookingReceipt(\''+esc(x.id)+'\')">Receipt</button> ':'')+
           (isAdmin()?'<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
       }).join('')||'<tr><td class="muted">No records.</td></tr>')+'</table></div>';
   }).catch(fail);
@@ -1274,7 +1316,8 @@ function payBooking(id){
       '<div><label>Date</label><input id="payDate" type="date" value="'+today()+'"></div>'+
       '<div><label>Note (optional)</label><input id="payNote" type="text"></div></div>'+
       '<button class="primary" onclick="saveBookingPayment(\''+esc(x.id)+'\')">Save payment</button>'
-      :'<p class="muted">Fully paid. No due.</p>')+'</div>';
+      :'<p class="muted">Fully paid. No due.</p>')+
+    ' <button class="ghost" onclick="bookingReceipt(\''+esc(x.id)+'\')">Receipt</button></div>';
   m.addEventListener('click',function(e){if(e.target===m)closePayBooking()});
   document.body.appendChild(m);
 }
@@ -1282,12 +1325,87 @@ function closePayBooking(){var m=$('payModal');if(m)m.remove()}
 function saveBookingPayment(id){
   var amount=Number(($('payAmount')||{}).value)||0;
   if(!(amount>0)){msg('Enter a payment amount.','err');return}
-  api('addBookingPayment',{id:id,amount:amount,date:($('payDate')||{}).value||today(),
-    note:($('payNote')||{}).value||''}).then(function(){
-    closePayBooking();msg('Payment saved.');loadEntity('bookings');
+  var payDate=($('payDate')||{}).value||today(),payNote=($('payNote')||{}).value||'';
+  api('addBookingPayment',{id:id,amount:amount,date:payDate,
+    note:payNote}).then(function(r){
+    closePayBooking();msg('Payment saved.');
+    if(r&&r.item){S.cache.bookings=S.cache.bookings||{};S.cache.bookings[id]=r.item}
+    else if(S.cache.bookings&&S.cache.bookings[id]){
+      var bx=S.cache.bookings[id];bx.payments=bookingPayments(bx).concat([{amount:amount,date:payDate,note:payNote}]);
+    }
+    loadEntity('bookings');
+    bookingReceipt(id);
   }).catch(fail);
 }
 
+
+
+/* ---- Booking receipt / invoice ---- */
+function receiptNo(x){return 'NSCC-'+String(x.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase()}
+function bookingReceipt(id){
+  var x=(S.cache.bookings||{})[id];if(!x)return;
+  closeReceipt();closePayBooking();
+  var due=bookingDue(x),paid=bookingPaidTotal(x),pays=bookingPayments(x);
+  var later=pays.reduce(function(t,p){return t+(Number(p.amount)||0)},0);
+  var isPaid=due<=0;
+  var time=[x.startTime,x.endTime].filter(Boolean).join(' - ');
+  var payRows='';
+  if(Number(x.advancePaid)>0)payRows+='<tr><td>Advance payment</td><td>-</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>';
+  pays.forEach(function(p){
+    payRows+='<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' <span style="color:#66788a">(received by '+esc(p.byName)+')</span>':'')+'</td><td>'+esc(p.date||'-')+'</td><td class="rc-num">'+money(p.amount)+'</td></tr>'});
+  if(!payRows)payRows='<tr><td colspan="3" style="color:#66788a">No payment received yet.</td></tr>';
+  function cell(lab,val){return val?'<div><div class="rc-lab">'+lab+'</div><div class="rc-val">'+esc(val)+'</div></div>':''}
+  var m=document.createElement('div');m.id='receiptModal';m.className='sirfile-modal';
+  m.innerHTML='<div class="receipt-box">'+
+    '<div class="receipt-toolbar"><b>Booking receipt</b><div class="rt-btns">'+
+    '<button class="primary" style="margin-top:0" onclick="printReceipt()">Print</button>'+
+    '<button class="ghost" onclick="printReceipt(true)">Download PDF</button>'+
+    '<button class="ghost" onclick="closeReceipt()">Close</button></div></div>'+
+    '<div class="receipt-paper" id="receiptPaper">'+
+    '<div class="rc-head"><h2>'+esc(S.biz==='community-center'?'North Star Community Center':bizName())+'</h2>'+
+    '<div class="rc-sub">Hall Booking</div><span class="rc-title">RECEIPT / INVOICE</span></div>'+
+    '<div class="rc-meta"><span>Receipt no: <b>'+esc(receiptNo(x))+'</b></span>'+
+    '<span>Issued: <b>'+esc(today())+'</b></span>'+
+    '<span>Booking status: <b>'+esc(x.status||'-')+'</b></span></div>'+
+    '<div class="rc-grid">'+
+    cell('Customer',x.customerName)+cell('Phone',x.phone)+
+    cell('Event date',x.eventDate)+cell('Time',time)+
+    cell('Hall',x.hall)+cell('Event type',x.eventType)+
+    '</div>'+
+    '<table class="rc-table"><tr><th>Description</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+
+    '<tr><td>Hall rent'+(x.hall?' - '+esc(x.hall):'')+(x.eventType?' ('+esc(x.eventType)+')':'')+'</td><td>'+esc(x.eventDate||'-')+'</td><td class="rc-num">'+money(x.totalRent)+'</td></tr></table>'+
+    '<h3 style="margin:14px 0 4px;color:#1f3864;font-size:15px">Payments received</h3>'+
+    '<table class="rc-table"><tr><th>Payment</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+payRows+'</table>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between">'+
+    '<span class="rc-status '+(isPaid?'paid':'due')+'">'+(isPaid?'PAID':'DUE '+money(due))+'</span>'+
+    '<div class="rc-totals"><table>'+
+    '<tr><td>Total rent</td><td class="rc-num">'+money(x.totalRent)+'</td></tr>'+
+    '<tr><td>Advance paid</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>'+
+    (later?'<tr><td>Later payments</td><td class="rc-num">'+money(later)+'</td></tr>':'')+
+    '<tr><td>Paid total</td><td class="rc-num">'+money(paid)+'</td></tr>'+
+    '<tr class="rc-grand"><td>Due</td><td class="rc-num">'+money(Math.max(due,0))+'</td></tr>'+
+    '</table></div></div>'+
+    (x.notes?'<p style="color:#44586e;margin-top:16px"><b>Notes:</b> '+esc(x.notes)+'</p>':'')+
+    '<div class="rc-sign"><div>Received by (signature)</div><div>Customer signature</div></div>'+
+    '<div class="rc-foot">Thank you for booking with us.'+
+    '<div class="rc-credit">Designed &amp; Developed by <b>MD Najmul Huda Nobel</b></div></div>'+
+    '</div>'+
+    '<p class="muted" style="margin:10px 2px 0">Download PDF opens the print window - choose &quot;Save as PDF&quot; there.</p>'+
+    '</div>';
+  m.addEventListener('click',function(e){if(e.target===m)closeReceipt()});
+  document.body.appendChild(m);
+}
+function closeReceipt(){var m=$('receiptModal');if(m)m.remove()}
+function printReceipt(asPdf){
+  var paper=$('receiptPaper');if(!paper)return;
+  var oldTitle=document.title;
+  var cust=((paper.querySelector('.rc-grid .rc-val')||{}).textContent||'Booking').trim();
+  document.title='Receipt-'+cust.replace(/[^\w\- ]+/g,'')+'-'+today();
+  function restore(){document.title=oldTitle;window.removeEventListener('afterprint',restore)}
+  window.addEventListener('afterprint',restore);
+  window.print();
+  setTimeout(restore,1500);
+}
 
 /* ---- Marketing doctors ---- */
 var DOC={items:[],total:0};
