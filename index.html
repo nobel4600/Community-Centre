@@ -617,6 +617,10 @@ function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){n=Number(n)||0;return (S.settings.currencyLabel||'Tk')+' '+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* Display/export dates Bangladesh style DD-MM-YYYY; storage stays ISO. */
+function fmtDate(v){var s=String(v==null?'':v);var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+m[2]+'-'+m[1]:s}
+function fmtTextDates(v){return String(v==null?'':v).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3-$2-$1')}
+function fmtMonth(v){var m=String(v==null?'':v).match(/^(\d{4})-(\d{2})$/);return m?m[2]+'-'+m[1]:String(v==null?'':v)}
 function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)})}
 function msg(text,kind){var m=$('msg');m.textContent=text||'';m.className='msg '+(text?(kind||'ok'):'');if(text)window.scrollTo(0,0)}
 function authInfo(text){var m=$('authMsg');if(m){m.textContent=text;m.className='auth-msg show'}}
@@ -1043,7 +1047,7 @@ function loadDashboard(){
       return '<tr><td>'+esc(k)+'</td><td>'+money(d.partnerTotals[k])+'</td></tr>'}).join('');
     var recent=(d.recentTransactions||[]).map(txRow).join('');
     var bookings=(d.upcomingBookings||[]).map(function(b){
-      return '<tr><td>'+esc(b.eventDate)+'</td><td>'+esc(b.customerName)+'</td><td>'+esc(b.hall)+'</td><td>'+money(b.dueAmount)+'</td></tr>'}).join('');
+      return '<tr><td>'+esc(fmtDate(b.eventDate))+'</td><td>'+esc(b.customerName)+'</td><td>'+esc(b.hall)+'</td><td>'+money(b.dueAmount)+'</td></tr>'}).join('');
     var extraStats='';
     if(d.doctorStats){
       var distRows=Object.keys(d.doctorStats.districts||{}).sort().map(function(k){
@@ -1083,8 +1087,8 @@ function txTypeAmt(r){
 function txRow(r){
   var ta=txTypeAmt(r),fin=S.biz==='sirs-finance';
   var label=ta.type==='income'?(fin?'In':'Income'):(fin?'Out':'Expense');
-  return '<tr><td>'+esc(r['Date'])+'</td><td>'+esc(r['Description'])+
-    (r['Notes']?'<div class="muted">'+esc(r['Notes'])+'</div>':'')+
+  return '<tr><td>'+esc(fmtDate(r['Date']))+'</td><td>'+esc(r['Description'])+
+    (r['Notes']?'<div class="muted">'+esc(fmtTextDates(r['Notes']))+'</div>':'')+
     '</td><td>'+esc(r['Category'])+(r['Sub Category']?' / '+esc(r['Sub Category']):'')+
     (r['Partner']?'<div class="muted">'+esc(r['Partner'])+'</div>':'')+
     '</td><td class="'+(ta.type==='income'?'in':'out')+'">'+label+'<br>'+money(ta.amount)+
@@ -1112,7 +1116,7 @@ function renderTx(){
   '<button class="primary" id="txSave" onclick="saveTx()">Save entry</button> '+
   '<button class="ghost hidden" id="txCancel" onclick="cancelTx()">Cancel edit</button></div>'+
   '<div class="card"><div class="row"><div><label>Search</label><input id="txSearch" placeholder="Description, category, notes"></div>'+
-  '<div><label>Month (yyyy-mm)</label><input id="txMonth" placeholder="2026-12"></div>'+
+  '<div><label>Month (MM-YYYY)</label><input id="txMonth" placeholder="12-2026"></div>'+
   '<div class="narrow"><button class="primary" onclick="loadTransactions()">Search</button></div></div>'+
   '<div id="txList" style="margin-top:12px">Loading...</div></div>';
   S.editing.tx=null;
@@ -1135,7 +1139,7 @@ function catChanged(){
 function loadTransactions(){
   var p={businessId:S.biz,limit:200};
   if($('txSearch')&&$('txSearch').value.trim())p.search=$('txSearch').value.trim();
-  if($('txMonth')&&$('txMonth').value.trim())p.month=$('txMonth').value.trim();
+  if($('txMonth')&&$('txMonth').value.trim()){var mm=$('txMonth').value.trim().match(/^(\d{2})-(\d{4})$/);p.month=mm?mm[2]+'-'+mm[1]:$('txMonth').value.trim()}
   api('listTransactions',p).then(function(r){
     S.cache.tx={};(r.items||[]).forEach(function(x){S.cache.tx[x.id]=x});
     $('txList').innerHTML='<p class="muted">'+r.total+' entries</p><div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th><th></th></tr>'+
@@ -1191,16 +1195,16 @@ function delTx(id){
 var ENT={
  bookings:{title:'Bookings',list:'listBookings',upsert:'upsertBooking',del:'deleteBooking',
   fields:[['customerName','Customer name','text'],['phone','Phone','tel'],['eventDate','Event date','date'],['startTime','Start time','time'],['endTime','End time','time'],['hall','Hall','text'],['eventType','Event type','text'],['totalRent','Total rent','number'],['advancePaid','Advance paid','number'],['status','Status','select',['Confirmed','Pending','Completed','Cancelled']],['notes','Notes','text']],
-  cols:[['eventDate','Date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['paidTotal','Paid total','paidTotal'],['dueAmount','Due','dueCalc'],['status','Status']]},
+  cols:[['eventDate','Date','date'],['customerName','Customer'],['hall','Hall'],['totalRent','Rent','money'],['advancePaid','Advance','money'],['paidTotal','Paid total','paidTotal'],['dueAmount','Due','dueCalc'],['status','Status']]},
  materials:{title:'Materials',list:'listMaterials',upsert:'upsertMaterial',del:'deleteMaterial',
   fields:[['item','Item','dropdown','materialItems'],['quantity','Quantity','number'],['unit','Unit','dropdown','materialUnits'],['unitPrice','Unit price','number'],['supplier','Supplier','text'],['date','Date','date'],['usedIn','Used in','text'],['notes','Notes','text']],
-  cols:[['date','Date'],['item','Item'],['quantity','Qty'],['unit','Unit'],['unitPrice','Unit price','money'],['totalPrice','Total','money'],['supplier','Supplier']]},
+  cols:[['date','Date','date'],['item','Item'],['quantity','Qty'],['unit','Unit'],['unitPrice','Unit price','money'],['totalPrice','Total','money'],['supplier','Supplier']]},
  loans:{title:'Loans',list:'listLoans',upsert:'upsertLoan',del:'deleteLoan',
   fields:[['lender','Lender','text'],['amount','Amount','number'],['interestRate','Interest rate %','number'],['startDate','Start date','date'],['dueDate','Due date','date'],['paidAmount','Paid amount','number'],['status','Status','select',['Running','Paid','Overdue']],['notes','Notes','text']],
-  cols:[['lender','Lender'],['amount','Amount','money'],['paidAmount','Paid','money'],['dueAmount','Due','money'],['dueDate','Due date'],['status','Status']]},
+  cols:[['lender','Lender'],['amount','Amount','money'],['paidAmount','Paid','money'],['dueAmount','Due','money'],['dueDate','Due date','date'],['status','Status']]},
  investments:{title:'Investments',list:'listInvestments',upsert:'upsertInvestment',del:'deleteInvestment',
   fields:[['partner','Partner','text'],['amount','Amount','number'],['date','Date','date'],['notes','Notes','text']],
-  cols:[['date','Date'],['partner','Partner'],['amount','Amount','money'],['notes','Notes']]}
+  cols:[['date','Date','date'],['partner','Partner'],['amount','Amount','money'],['notes','Notes']]}
 };
 function fieldHtml(prefix,f,val){
   var id=prefix+'_'+f[0];
@@ -1254,7 +1258,7 @@ function loadEntity(key){
       ((r.items||[]).map(function(x){
         return '<tr>'+c.cols.map(function(col){
           var v=col[2]==='paidTotal'?bookingPaidTotal(x):col[2]==='dueCalc'?bookingDue(x):x[col[0]];
-          return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):esc(v))+'</td>'}).join('')+
+          return '<td>'+((col[2]==='money'||col[2]==='paidTotal'||col[2]==='dueCalc')?money(v):col[2]==='date'?esc(fmtDate(v)):esc(v))+'</td>'}).join('')+
           '<td><button class="ghost" onclick="editEntity(\''+key+'\',\''+esc(x.id)+'\')">Edit</button> '+
           (key==='bookings'?'<button class="ghost" onclick="payBooking(\''+esc(x.id)+'\')">'+(bookingDue(x)>0?'Pay':'Payments')+'</button> <button class="ghost" onclick="bookingReceipt(\''+esc(x.id)+'\')">Receipt</button> ':'')+
           (isAdmin()?'<button class="danger" onclick="delEntity(\''+key+'\',\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
@@ -1294,9 +1298,9 @@ function bookingPaidTotal(x){
 function bookingDue(x){return (Number(x&&x.totalRent)||0)-bookingPaidTotal(x)}
 function bookingHistoryHtml(x){
   var rows=[];
-  if(Number(x.advancePaid)>0)rows.push('<tr><td>Advance</td><td></td><td>'+money(x.advancePaid)+'</td></tr>');
+  if(Number(x.advancePaid)>0)rows.push('<tr><td>Advance</td><td>'+esc(fmtDate(x.advanceDate||''))+'</td><td>'+money(x.advancePaid)+'</td></tr>');
   bookingPayments(x).forEach(function(p){
-    rows.push('<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' ('+esc(p.byName)+')':'')+'</td><td>'+esc(p.date)+'</td><td>'+money(p.amount)+'</td></tr>')});
+    rows.push('<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' ('+esc(p.byName)+')':'')+'</td><td>'+esc(fmtDate(p.date))+'</td><td>'+money(p.amount)+'</td></tr>')});
   if(!rows.length)return '<p class="muted">No payment yet.</p>';
   return '<div class="scroll"><table><tr><th>Payment</th><th>Date</th><th>Amount</th></tr>'+rows.join('')+
     '<tr><td><b>Paid total</b></td><td></td><td><b>'+money(bookingPaidTotal(x))+'</b></td></tr>'+
@@ -1325,7 +1329,7 @@ function payBooking(id){
   var m=document.createElement('div');m.id='payModal';m.className='sirfile-modal';
   m.innerHTML='<div class="pay-box"><div class="sirfile-head"><b>Booking payment - '+esc(x.customerName)+'</b>'+
     '<button class="ghost" onclick="closePayBooking()">Close</button></div>'+
-    '<p class="muted">'+esc(x.eventDate)+' &middot; '+esc(x.hall)+' &middot; Rent '+money(x.totalRent)+
+    '<p class="muted">'+esc(fmtDate(x.eventDate))+' &middot; '+esc(x.hall)+' &middot; Rent '+money(x.totalRent)+
     ' &middot; Paid '+money(bookingPaidTotal(x))+' &middot; <b>Due '+money(due)+'</b></p>'+
     bookingHistoryHtml(x)+
     (due>0?'<div class="row"><div><label>Payment amount</label><input id="payAmount" type="number" min="0" step="any" value="'+esc(due)+'"></div>'+
@@ -1366,9 +1370,9 @@ function bookingReceipt(id){
   var isPaid=due<=0;
   var time=[x.startTime,x.endTime].filter(Boolean).join(' - ');
   var payRows='';
-  if(Number(x.advancePaid)>0)payRows+='<tr><td>Advance payment</td><td>-</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>';
+  if(Number(x.advancePaid)>0)payRows+='<tr><td>Advance payment</td><td>'+esc(fmtDate(x.advanceDate||'-'))+'</td><td class="rc-num">'+money(x.advancePaid)+'</td></tr>';
   pays.forEach(function(p){
-    payRows+='<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' <span style="color:#66788a">(received by '+esc(p.byName)+')</span>':'')+'</td><td>'+esc(p.date||'-')+'</td><td class="rc-num">'+money(p.amount)+'</td></tr>'});
+    payRows+='<tr><td>Payment'+(p.note?' - '+esc(p.note):'')+(p.byName?' <span style="color:#66788a">(received by '+esc(p.byName)+')</span>':'')+'</td><td>'+esc(fmtDate(p.date||'-'))+'</td><td class="rc-num">'+money(p.amount)+'</td></tr>'});
   if(!payRows)payRows='<tr><td colspan="3" style="color:#66788a">No payment received yet.</td></tr>';
   function cell(lab,val){return val?'<div><div class="rc-lab">'+lab+'</div><div class="rc-val">'+esc(val)+'</div></div>':''}
   var m=document.createElement('div');m.id='receiptModal';m.className='sirfile-modal';
@@ -1381,15 +1385,15 @@ function bookingReceipt(id){
     '<div class="rc-head"><h2>'+esc(S.biz==='community-center'?'North Star Community Center':bizName())+'</h2>'+
     '<div class="rc-sub">Hall Booking</div><span class="rc-title">RECEIPT / INVOICE</span></div>'+
     '<div class="rc-meta"><span>Receipt no: <b>'+esc(receiptNo(x))+'</b></span>'+
-    '<span>Issued: <b>'+esc(today())+'</b></span>'+
+    '<span>Issued: <b>'+esc(fmtDate(today()))+'</b></span>'+
     '<span>Booking status: <b>'+esc(x.status||'-')+'</b></span></div>'+
     '<div class="rc-grid">'+
     cell('Customer',x.customerName)+cell('Phone',x.phone)+
-    cell('Event date',x.eventDate)+cell('Time',time)+
+    cell('Event date',fmtDate(x.eventDate))+cell('Time',time)+
     cell('Hall',x.hall)+cell('Event type',x.eventType)+
     '</div>'+
     '<table class="rc-table"><tr><th>Description</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+
-    '<tr><td>Hall rent'+(x.hall?' - '+esc(x.hall):'')+(x.eventType?' ('+esc(x.eventType)+')':'')+'</td><td>'+esc(x.eventDate||'-')+'</td><td class="rc-num">'+money(x.totalRent)+'</td></tr></table>'+
+    '<tr><td>Hall rent'+(x.hall?' - '+esc(x.hall):'')+(x.eventType?' ('+esc(x.eventType)+')':'')+'</td><td>'+esc(fmtDate(x.eventDate||'-'))+'</td><td class="rc-num">'+money(x.totalRent)+'</td></tr></table>'+
     '<h3 style="margin:14px 0 4px;color:#1f3864;font-size:15px">Payments received</h3>'+
     '<table class="rc-table"><tr><th>Payment</th><th>Date</th><th style="text-align:right">Amount</th></tr>'+payRows+'</table>'+
     '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between">'+
@@ -1416,7 +1420,7 @@ function printReceipt(asPdf){
   var paper=$('receiptPaper');if(!paper)return;
   var oldTitle=document.title;
   var cust=((paper.querySelector('.rc-grid .rc-val')||{}).textContent||'Booking').trim();
-  document.title='Receipt-'+cust.replace(/[^\w\- ]+/g,'')+'-'+today();
+  document.title='Receipt-'+cust.replace(/[^\w\- ]+/g,'')+'-'+fmtDate(today());
   function restore(){document.title=oldTitle;window.removeEventListener('afterprint',restore)}
   window.addEventListener('afterprint',restore);
   window.print();
@@ -1587,13 +1591,13 @@ function renderPatientTable(){
         (x.phone?'<div class="muted">'+esc(x.phone)+'</div>':'')+
         (x.guardian?'<div class="muted">Guardian: '+esc(x.guardian)+(x.guardianPhone?' '+esc(x.guardianPhone):'')+'</div>':'')+
         (x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+'</td>'+
-        '<td>'+esc(String(x.admissionDate||'').slice(0,10))+
+        '<td>'+esc(fmtDate(x.admissionDate))+
         (x.referredBy?'<div class="muted">Ref: '+esc(x.referredBy)+'</div>':'')+'</td>'+
         '<td>'+esc(x.bedCabin)+'</td>'+
         '<td>'+esc(x.doctor)+(x.problem?'<div class="muted">'+esc(x.problem)+'</div>':'')+
         (x.notes?'<div class="muted">'+esc(x.notes)+'</div>':'')+'</td>'+
         '<td>'+esc(x.status||'Admitted')+
-        (x.status==='Discharged'&&x.dischargeDate?'<div class="muted">'+esc(String(x.dischargeDate).slice(0,10))+'</div>':'')+'</td>'+
+        (x.status==='Discharged'&&x.dischargeDate?'<div class="muted">'+esc(fmtDate(x.dischargeDate))+'</div>':'')+'</td>'+
         '<td><button class="ghost" onclick="editPatient(\''+esc(x.id)+'\')">Edit</button> '+
         (x.status!=='Discharged'?'<button class="ghost" onclick="dischargePatient(\''+esc(x.id)+'\')">Discharge</button> ':'')+
         (isAdmin()?'<button class="danger" onclick="delPatient(\''+esc(x.id)+'\')">Delete</button>':'')+'</td></tr>';
@@ -1704,7 +1708,7 @@ function renderLandTable(){
     '<div class="scroll"><table><tr><th>Dag No.</th><th>Mouza</th><th>Area (Decimal)</th><th>Owner</th><th>Deed No.</th><th>Deed date</th><th>Status</th><th>Notes</th><th>Documents</th><th></th></tr>'+
     (rows.map(function(x){
       var n=landDocCount(x.id);
-      return '<tr><td>'+esc(x.dagNo)+'</td><td>'+esc(x.mouza)+'</td><td>'+esc(x.areaDecimal)+'</td><td>'+esc(x.owner)+'</td><td>'+esc(x.deedNo)+'</td><td>'+esc(x.deedDate)+'</td><td><span class="badge">'+esc(x.status)+'</span></td><td>'+esc(x.notes)+'</td>'+
+      return '<tr><td>'+esc(x.dagNo)+'</td><td>'+esc(x.mouza)+'</td><td>'+esc(x.areaDecimal)+'</td><td>'+esc(x.owner)+'</td><td>'+esc(x.deedNo)+'</td><td>'+esc(fmtDate(x.deedDate))+'</td><td><span class="badge">'+esc(x.status)+'</span></td><td>'+esc(x.notes)+'</td>'+
       '<td>'+(n?n+' file'+(n>1?'s':''):'-')+'</td>'+
       '<td><button class="ghost" onclick="S.editing.land=S.cache.land[\''+esc(x.id)+'\'];renderLand();window.scrollTo(0,0)">Edit</button> '+
       '<button class="ghost" onclick="pickLandDoc(\''+esc(x.id)+'\')">Upload doc</button> '+
@@ -1715,7 +1719,7 @@ function exportLandCsv(){
   var cols=['dagNo','mouza','areaDecimal','owner','deedNo','deedDate','status','notes'];
   var head=['Dag No.','Mouza','Area (Decimal)','Owner','Deed No.','Deed date','Status','Notes'];
   var lines=[head.map(csvCell).join(',')];
-  landFiltered().forEach(function(x){lines.push(cols.map(function(c){return csvCell(x[c])}).join(','))});
+  landFiltered().forEach(function(x){lines.push(cols.map(function(c){return csvCell(c==='deedDate'?fmtDate(x[c]):x[c])}).join(','))});
   var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='Land-File.csv';document.body.appendChild(a);a.click();a.remove();
@@ -1826,7 +1830,7 @@ function sirFilesTable(){
         if(x.f.primary)btns+=sirViewBtn(x.f.primary);
         (x.f.alternates||[]).forEach(function(a){btns+=' '+sirViewBtn(a,'Alt: '+a.name)});
       }
-      return '<tr>'+x.r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'<td>'+(btns||'<span class="muted">—</span>')+'</td></tr>';
+      return '<tr>'+x.r.map(function(c){return '<td>'+esc(fmtTextDates(c))+'</td>'}).join('')+'<td>'+(btns||'<span class="muted">—</span>')+'</td></tr>';
     }).join('')+'</table></div>';
 }
 function openSirPdf(id,name){
@@ -1941,7 +1945,8 @@ function reportSectionHtml(sec){
   var rows=items.map(function(x){
     return '<tr>'+cols.map(function(c){
       var raw=x[c[1]]==null?'':String(x[c[1]]);
-      if(c[1]==='Date'||c[1]==='eventDate'||c[1]==='date'||c[1]==='startDate'||c[1]==='dueDate')raw=raw.slice(0,10);
+      if(c[1]==='Date'||c[1]==='eventDate'||c[1]==='date'||c[1]==='startDate'||c[1]==='dueDate')raw=fmtDate(raw);
+      else if(c[1]==='Notes'||c[1]==='notes')raw=fmtTextDates(raw);
       return '<td>'+(c[2]==='money'?money(x[c[1]]):esc(raw))+'</td>';
     }).join('')+'</tr>';
   }).join('');
@@ -1969,7 +1974,7 @@ function loadFullReport(){
       title:'Transactions (Income / Expense)',items:r.transactions,
       summary:r.summary}];
     $('fullRepList').innerHTML=
-      '<p class="muted">'+esc(range.dateFrom)+' to '+esc(range.dateTo)+'</p>'+
+      '<p class="muted">'+esc(fmtDate(range.dateFrom))+' to '+esc(fmtDate(range.dateTo))+'</p>'+
       sections.map(reportSectionHtml).join('');
   }).catch(fail);
 }
@@ -1979,7 +1984,7 @@ function loadReport(){
   api('report',p).then(function(r){
     var ti=0,te=0;
     var rows=(r.rows||[]).map(function(x){ti+=x.income;te+=x.expense;
-      return '<tr><td>'+esc(x.key)+'</td><td>'+x.count+'</td><td class="in">'+money(x.income)+'</td><td class="out">'+money(x.expense)+'</td><td>'+money(x.income-x.expense)+'</td><td>'+money(x.debited)+'</td><td>'+money(x.credited)+'</td></tr>'}).join('');
+      return '<tr><td>'+esc(fmtMonth(x.key))+'</td><td>'+x.count+'</td><td class="in">'+money(x.income)+'</td><td class="out">'+money(x.expense)+'</td><td>'+money(x.income-x.expense)+'</td><td>'+money(x.debited)+'</td><td>'+money(x.credited)+'</td></tr>'}).join('');
     $('repList').innerHTML='<div class="scroll"><table><tr><th>'+esc(r.groupBy)+'</th><th>Entries</th><th>Income</th><th>Expense</th><th>Net</th><th>Debited</th><th>Credited</th></tr>'+
       (rows||'<tr><td colspan="7" class="muted">No data.</td></tr>')+
       '<tr><th>Total</th><th></th><th>'+money(ti)+'</th><th>'+money(te)+'</th><th>'+money(ti-te)+'</th><th></th><th></th></tr></table></div>';
@@ -1991,7 +1996,7 @@ function exportCsv(section){
     var blob=new Blob(['\ufeff'+r.csv],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=r.fileName||'Full-Report.csv';document.body.appendChild(a);a.click();a.remove();
-    msg('CSV downloaded.');
+    msg('CSV downloaded'+(r.version?' (v'+r.version+')':'')+'.');
   }).catch(fail);
 }
 
@@ -2037,7 +2042,7 @@ function loadDbRows(reset){
 function renderDbTable(){
   var head='<tr>'+DB.columns.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
   var body=DB.rows.map(function(r){
-    return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>';
+    return '<tr>'+r.map(function(c){return '<td>'+esc(fmtTextDates(c))+'</td>'}).join('')+'</tr>';
   }).join('');
   var more=DB.rows.length<DB.total
     ?'<button class="primary" onclick="loadDbRows(false)">Load more ('+DB.rows.length+' of '+DB.total+' shown)</button>':'';
@@ -2055,7 +2060,7 @@ function downloadDbCsv(){
   api('getDatabaseSheet',{sheet:DB.sheet,limit:1000,offset:0,search:DB.search})
   .then(function(r){
     var lines=[(r.columns||[]).map(csvCell).join(',')];
-    (r.rows||[]).forEach(function(row){lines.push(row.map(csvCell).join(','))});
+    (r.rows||[]).forEach(function(row){lines.push(row.map(function(c){return csvCell(fmtTextDates(c))}).join(','))});
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=DB.sheet+'.csv';document.body.appendChild(a);a.click();a.remove();
