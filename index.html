@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#1f3864">
 <meta name="app-version" content="2026-12-28-1">
-<title>Community Center</title>
+<title>Popular Administration System</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -919,7 +919,7 @@ function enterApp(){
   }
   $('modeSelect').classList.add('hidden');
   document.body.classList.add('logged-in');$('view-auth').classList.add('hidden');$('main').classList.remove('hidden');$('headActions').classList.remove('hidden');$('sidebar').classList.remove('hidden');$('appFooter').classList.remove('hidden');$('appHero').classList.remove('hidden');renderBizSel();
-  $('appTitle').textContent=S.settings.appName||'Community Center';document.title=S.settings.appName||'Community Center';
+  $('appTitle').textContent=S.settings.appName||'Popular Administration System';document.title=S.settings.appName||'Popular Administration System';
   var mob=fmtPhone(S.user.mobile);$('who').textContent=S.user.name+' - '+mob+' - '+S.user.role;
   buildNav();queueBar();flushQueue();
   showView('dashboard'); /* show page at once, fill in when data arrives */
@@ -2475,7 +2475,7 @@ function saveDropdowns(){
   ]).then(function(res){
     var st=res[0],me=res[1];
     S.settings=st.settings||S.settings;
-    $('appTitle').textContent=S.settings.appName||'Community Center';
+    $('appTitle').textContent=S.settings.appName||'Popular Administration System';
     if(!st.hasUsers){showAuth(true);return}
     if(S.token&&me&&me.user){
       S.settings=me.settings||S.settings;S.user=me.user;applyUserTheme(S.user);
